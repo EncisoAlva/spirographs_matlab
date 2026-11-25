@@ -7,7 +7,7 @@ BezPath.CheckExamples();
 
 %%
 % generate empty curve
-Curve = BezGlissette( 'Default' );
+Curve = BezFleurette( 'Default' );
 
 % load path from example
 %Curve.LoadRollingPath( 'UniqueCurve', 'LetterC' )
@@ -67,19 +67,19 @@ Curve.SetColor( {Cflower_y, Cblue_fcy},...
 %%
 % preview curve
 
-Curve.ProcessGlissette()
+Curve.ProcessFleurette()
 
-Curve.PlotGlissette()
+Curve.PlotFleurette()
 
 %%
 % fast change
 
 Curve.Set_Wheel1BezRatio( 5,3 );
 
-Curve.ProcessGlissette()
+Curve.ProcessFleurette()
 
 %Curve.ColorCycles = 5;
-Curve.PlotGlissette()
+Curve.PlotFleurette()
 
 %%
 % video

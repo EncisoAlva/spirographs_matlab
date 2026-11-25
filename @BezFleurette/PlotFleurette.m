@@ -1,4 +1,4 @@
-function PlotGlissette( obj )
+function PlotFleurette( obj )
 
 % process colors, due to updates
 obj.ProcessColors()

@@ -1,4 +1,4 @@
-function ProcessGlissette( obj )
+function ProcessFleurette( obj )
 
 % this evaluation is for background decoration only
 obj.DecorativeBez = obj.BPath.EvalAllPositions();

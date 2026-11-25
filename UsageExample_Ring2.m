@@ -8,13 +8,13 @@ BezPath.CheckExamples();
 
 %%
 % generate empty curve
-Curve = BezGlissette( 'Ring2' );
+Curve = BezFleurette( 'Ring2' );
 
 % load path from example
 %Curve.LoadRollingPath( 'UniqueCurve', 'LetterC' )
 
 % load path from indexed example
-Curve.LoadRollingPath( 'IndexedCurve', 'Circlegon', 3 )
+Curve.LoadRollingPath( 'IndexedCurve', 'Circlegon', 2 )
 
 % load path from SVG file
 %Curve.LoadRollingPath( 'SVG', './curves_svg/Yscavenge.svg' )
@@ -85,10 +85,12 @@ Cflower_y  = [255, 229,  90]/255;
 Cgreen_dk  = [  0,  71,   4]/255;
 Cgreen_cl  = [  0, 255,   0]/255;
 Ccyan      = [  0, 255, 255]/255;
+Cpink      = [255, 192, 203]/255;
+Cpink_neon = [255,  16, 240]/255;
 
 % Curve.SetColor( {Cflower_y, Cblue_fcy},...
 %  'CumDist', 1 );
-Curve.SetColor( {Cwhite, Cwhite},...
+Curve.SetColor( {Cblue_fcy, Cblue_fcy},...
  'CumDist');
 Curve.ColorCycles = 6;
 %'CumDist'
@@ -97,55 +99,55 @@ Curve.ColorCycles = 6;
 %%
 % preview curve
 
-Curve.ProcessGlissette()
+Curve.ProcessFleurette()
 
-Curve.PlotGlissette()
+Curve.PlotFleurette()
+
+% %%
+% % fast change
+% 
+% % 90, 80, 40, 32
+% % 90, 80, 40, 25
+% 
+% % 144, 126, 56, 24
+% 
+% % 120 96 40 32
+% 
+% for i1 = 9:9
+% for i2 = 1:(i1-1)
+% for i3 = 1:(i2-1)
+% for i4 = 1:(i3-1)
+% 
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve =  i1;
+% WheelPerimeters.Wheel1_Outer =  i2;
+% WheelPerimeters.Wheel1_Inner =  i3;
+% WheelPerimeters.Wheel2       =  i4;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = .75;
+% 
+% Curve.Set_RingParameters( WheelPerimeters );
+% 
+% Curve.ProcessFleurette()
+% 
+% %Curve.ColorCycles = 6;
+% 
+% Curve.PlotFleurette()
+% 
+% title([num2str(i1),',',num2str(i2),',',num2str(i3),',',num2str(i4)])
+% 
+% end
+% end
+% end
+% end
 
 %%
 % fast change
 
-% 90, 80, 40, 32
-% 90, 80, 40, 25
-
-% 144, 126, 56, 24
-
-% 120 96 40 32
-
-for i1 = 9:9
-for i2 = 1:(i1-1)
-for i3 = 1:(i2-1)
-for i4 = 1:(i3-1)
-
 WheelPerimeters = [];
-WheelPerimeters.RollingCurve =  i1;
-WheelPerimeters.Wheel1_Outer =  i2;
-WheelPerimeters.Wheel1_Inner =  i3;
-WheelPerimeters.Wheel2       =  i4;
-%WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
-WheelPerimeters.Wheel2MarkerRatio      = .75;
-
-Curve.Set_RingParameters( WheelPerimeters );
-
-Curve.ProcessGlissette()
-
-%Curve.ColorCycles = 6;
-
-Curve.PlotGlissette()
-
-title([num2str(i1),',',num2str(i2),',',num2str(i3),',',num2str(i4)])
-
-end
-end
-end
-end
-
-%%
-% fast change
-
-WheelPerimeters = [];
-WheelPerimeters.RollingCurve =  9;
-WheelPerimeters.Wheel1_Outer =  6;
-WheelPerimeters.Wheel1_Inner =  5;
+WheelPerimeters.RollingCurve =  3*2;
+WheelPerimeters.Wheel1_Outer =  4*2;
+WheelPerimeters.Wheel1_Inner =  6;
 WheelPerimeters.Wheel2       =  4;
 %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
 WheelPerimeters.Wheel2MarkerRatio      = .75;
@@ -153,11 +155,11 @@ WheelPerimeters.Wheel2MarkerRatio      = .75;
 Curve.Set_RingParameters( WheelPerimeters );
 Curve.Set_RingParameters( WheelPerimeters );
 
-Curve.ProcessGlissette()
+Curve.ProcessFleurette()
 
 %Curve.ColorCycles = 8;
 
-Curve.PlotGlissette()
+Curve.PlotFleurette()
 
 %%
 % video
