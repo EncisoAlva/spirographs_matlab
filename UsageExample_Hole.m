@@ -111,7 +111,7 @@ Curve.PlotFleurette()
 %%
 % fast change
 
-Curve.Set_Wheel1BezRatio( 9, 8 );
+Curve.Set_Wheel1BezRatio( 5, 4 );
 
 Curve.ProcessFleurette()
 
