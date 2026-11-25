@@ -96,22 +96,25 @@ while (CurrSpin < obj.MaxSpins) && (~ClosedFlag)
       end
       locWh1Angle = CurrAngle0 -AngleWh1 - BezNormAngle;
 
-      % 0<->2pi transition from previous angles
-      if abs(locWh1Angle(1) - PrevAngleWh1) > pi
-        Expected_DiffAngleWh1  = mod(locWh1Angle(1) - PrevAngleWh1 +pi, 2*pi)-pi;
-        Adjusment_DiffAngleWh1 = Expected_DiffAngleWh1 - (locWh1Angle(1) - PrevAngleWh1);
-        locWh1Angle = locWh1Angle + Adjusment_DiffAngleWh1;
-      end
-      % 0<->2pi transition
-      locWh1Angle_Diff = diff(locWh1Angle,1);
-      for q = 1:size(locWh1Angle_Diff,2)
-        if abs(locWh1Angle_Diff(q)) > pi
-          %disp(locWh1Angle_Diff(q))
-          locWh1Angle_Diff(q) = mod(locWh1Angle_Diff(q)+pi, 2*pi)-pi;
-        end
-      end
-      locWh1Angle = cumsum( [locWh1Angle(1), locWh1Angle_Diff] );
-      PrevAngleWh1 = locWh1Angle(end);
+      switch obj.Method
+        case 'Ring2'
+          % 0<->2pi transition from previous angles
+          if abs(locWh1Angle(1) - PrevAngleWh1) > pi
+            Expected_DiffAngleWh1  = mod(locWh1Angle(1) - PrevAngleWh1 +pi, 2*pi)-pi;
+            Adjusment_DiffAngleWh1 = Expected_DiffAngleWh1 - (locWh1Angle(1) - PrevAngleWh1);
+            locWh1Angle = locWh1Angle + Adjusment_DiffAngleWh1;
+          end
+          % 0<->2pi transition
+          locWh1Angle_Diff = diff(locWh1Angle,1);
+          for q = 1:size(locWh1Angle_Diff,2)
+            if abs(locWh1Angle_Diff(q)) > pi
+              %disp(locWh1Angle_Diff(q))
+              locWh1Angle_Diff(q) = mod(locWh1Angle_Diff(q)+pi, 2*pi)-pi;
+            end
+          end
+          locWh1Angle = cumsum( [locWh1Angle(1), locWh1Angle_Diff] );
+          PrevAngleWh1 = locWh1Angle(end);
+      end 
 
       % position and angle for the marker
       switch obj.Method
