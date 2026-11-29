@@ -1,103 +1,63 @@
-classdef BezGlissette < handle
+classdef BezBouquet < handle
   properties
-    Method
-    BPath
-    OG_BPath
-    HPath
-    OG_HPath
+    nCurves
+    Curve
     %
-    Wheel1BezRatio_num
-    Wheel1BezRatio_den
-    Wheel1BezRatio
-    Wheel1MarkerRatio
-    %
-    Wheel2Radius
-    Wheel1Radius_Outer
-    Wheel1Radius_Inner
-    CtrHoleDist
-    %
-    Wheel1Radius
-    MarkerRadius
-    %
-    MarkerAngle0
-    Shiften
-    Halfen
-    RemoveCorners_Rolling
-    RemoveCorners_NonRolling
-    RemoveCorners_Both
-    AutoUpdate
-    %
-    ColorVector
-    ColorCycles
-    ColorRefCurve
-    nColors
-    ColorFunc
-    Multicolor
-    %
-    Tol
-    CloseTol
-    MaxSpins
-    WheelRadiusTol
-    CloseEnds
-    MaxIter
-    ChangeOrient
-    %
-    MinSpins
-    %
-    DecorativeBez
-    DecorativeHole
-    %
-    BezierPos
-    WhCtrPos
-    MarkerPos
-    MarkerAngle
-    LocTime
-    MarkerAngleW1Inn
-    MarkerAngleW2
-    %
-    BezBase
-    AngBase
+    HasRefBez
     %
     DebugFig
+    %
+    VidoFormat
+    VideoOrientation
+    VideoRatio
+    LineWidth
+    WhoIsCenter
+    TimeRefCurve
+    AddDateTimeIndex
   end
 
   methods
     %%%  CONSTRUCTORS  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    function obj = BezGlissette( Method )
-      obj.Method = Method;
-      obj.Tol      = 0.005;
-      obj.CloseTol = 0.005;
-      obj.WheelRadiusTol = 0.0005;
-      obj.MaxSpins = 100;
-      obj.MinSpins = 1;
-      obj.MaxIter = 20;
-      obj.MarkerAngle0 = 0;
-      obj.Shiften = 0;
-      obj.Halfen = false;
-      obj.CloseEnds = true;
-      obj.RemoveCorners_Rolling = false;
-      obj.RemoveCorners_NonRolling = false;
-      obj.RemoveCorners_Both = false;
-      obj.Multicolor = false;
-      obj.ChangeOrient = false;
-      obj.AutoUpdate = false;
+    function obj = BezBouquet( varargin )
+      if length(varargin, 2) > 0
+        if length(varargin, 2) == 1
+          % only on curve is given
+          obj.nCurves = 1;
+          obj.Curve = { varargin{1} };
+          obj.HasRefBez = [true]
+        length(varargin, 2) > 1
+          % loop over named parameters
+          % to be coded later
+        else
+          % empty object
+          obj.nCurves = 0;
+          obj.Curve = { };
+          obj.HasRefBez = [];
+        end
+      end
+      %
+      obj.DebugFig = true;
+      %
+      % default video parameters
+      % video parameters
+      obj.VidoFormat = 'mp4';
+      obj.VideoOrientation = 'in';
+      obj.VideoRatio = 16/9;
+      obj.LineWidth = 2;
+      obj.WhoIsCenter = 1;
+      obj.TimeRefCurve = 'Average';
+      %obj.TimeRefCurve = 'Wheel';
+      %obj.TimeRefCurve = 'Marker';
+      %obj.TimeRefCurve = 'Avg_MarkerBezier';
+      obj.AddDateTimeIndex = true;
     end
     %%%  METHODS ; OUTPUT = NO   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    LoadRollingPath(obj, varargin)
-    LoadHolePath(obj, varargin)
-    Set_Wheel1BezRatio(obj, varargin)
-    Set_RingParameters(obj, container)
-    RemoveCorners( obj )
-    SetColor( obj, ColorVector, varargin )
-    SetupHole( obj, varargin )
-    DEV_SetupHole_concave( obj, varargin )
-    ProcessColors( obj )
-    PlotGlisette( obj )
-    PlotStarFilling( obj )
-    ProcessGlissette( obj )
+    AddFleurette( obj, Curve, ExtraOpts )
+    MergeBouquet( obj, obj_other )
+    %ProcessBouquet( obj )
     MakeVideo( obj, VidName, VideoOpts, varargin )
     %
-    PlotPath( obj )
+    PlotBouquet( obj )
     %%%  METHODS ; OUTPUT = YES  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
   end
