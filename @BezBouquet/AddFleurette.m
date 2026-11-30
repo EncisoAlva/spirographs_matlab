@@ -1,9 +1,5 @@
 function AddFleurette( obj, Curve, ExtraOpts )
 
-% updating parameters
-obj.nCurves = obj.nCurves + 1;
-obj.Curve{end+1} = Curve;
-
 % use Bezier curve as reference?
 if isfield( ExtraOpts, 'MakeRefBez' )
   obj.UseBez(end+1) = ExtraOpts.MakeRefBez;
@@ -17,5 +13,10 @@ if isfield( ExtraOpts, 'PlotWheel' )
 else
   obj.UseWheel(end+1) = true;
 end
+
+% updating parameters
+obj.nCurves = obj.nCurves + 1;
+obj.Curve{end+1} = Curve;
+obj.Tol = min( obj.Tol, Curve.Tol );
 
 end

@@ -26,7 +26,7 @@ function MakeVideo( obj, varargin )
 if ~isempty(varargin)
   VidName = varargin{1};
 else
-  VidName = Animation;
+  VidName = 'animation';
 end
 
 % I want the videos to be ordered by date, by default
@@ -60,6 +60,7 @@ CenterRadii = zeros(1, obj.nCurves);
 for i = 1:obj.nCurves
   CenterRadii(i) = obj.Curve{i}.Wheel1Radius;
 end
+nTimePts = ceil((obj.VideoTotalTime-obj.VideoAfterTime)*obj.VideoFPS);
 
 %%
 % PATCH
@@ -90,83 +91,97 @@ end
 end
 
 %%
-% time is parametrized by the path over the Bezier curve or the path
-% described by the wheel center
-switch VideoOpts.TimeRefCurve
-  case 'Bezier'
-    TimeFromCurve = zeros(1,nPts);
-    TimeFromCurve(2:end) = cumsum( vecnorm( diff(obj.BezierPos,1,2), 2, 1 ) );
-  case 'Marker'
-    TimeFromCurve = zeros(1,nPts);
-    TimeFromCurve(2:end) = cumsum( vecnorm( diff(obj.MarkerPos,1,2), 2, 1 ) );
-  case 'Wheel'
-    TimeFromCurve = zeros(1,nPts);
-    TimeFromCurve(2:end) = cumsum( vecnorm( diff(obj.WhCtrPos,1,2), 2, 1 ) );
-  case 'Average'
-    TimeFromCurve_pre = zeros(2,nPts);
-    TimeFromCurve_pre(1,2:end) = cumsum( vecnorm( diff(obj.BezierPos,1,2), 2, 1 ) );
-    TimeFromCurve_pre(2,2:end) = cumsum( vecnorm( diff( obj.WhCtrPos,1,2), 2, 1 ) );
-    TimeFromCurve = mean(TimeFromCurve_pre,1);
-  case 'Avg_MarkerBezier'
-    TimeFromCurve_pre = zeros(2,nPts);
-    TimeFromCurve_pre(1,2:end) = cumsum( vecnorm( diff(obj.MarkerPos,1,2), 2, 1 ) );
-    TimeFromCurve_pre(2,2:end) = cumsum( vecnorm( diff( obj.WhCtrPos,1,2), 2, 1 ) );
-    TimeFromCurve = mean(TimeFromCurve_pre,1);
+
+% for easy access
+nPts = zeros(1,obj.nCurves);
+for i = 1:obj.nCurves
+  nPts(i) = min([size(obj.Curve{i}.BezierPos,2), size(obj.Curve{i}.WhCtrPos,2), ...
+    size(obj.Curve{i}.MarkerPos,2), size(obj.Curve{i}.MarkerAngle,2), ...
+    size(obj.Curve{i}.LocTime,2), size(obj.Curve{i}.ColorFunc,2)]);
 end
-
-% duration of video
-TimeFromCurve = TimeFromCurve*((obj.VideoTotalTime-obj.VideoAfterTime)/TimeFromCurve(end));
-
-% parameters
-fps     = 30;
-MaxTime = ceil(TimeFromCurve(end)*fps)/fps;
-nTimes  = MaxTime*fps;
-
-% help
-idxx = 1:nPts;
 
 % rolling wheel, as a polygon
 aang = 0:(2*pi/ ceil( 2*pi/(obj.Tol/max(CenterRadii)) )):(2*pi);
-aux_angles = 0:(pi/6):(2*pi);
-switch obj.Method
+aux_angles = unique(mod( 0:(pi/obj.nRollWheelAngles):(2*pi), 2*pi ));
+circ1 = cell(1, obj.nCurves);
+circ2 = cell(1, obj.nCurves);
+for i = 1:obj.nCurves
+switch obj.Curve{i}.Method
   case 'Default'
-    circ = [cos(aang); sin(aang)];
+    circ1{i} = [cos(aang); sin(aang)];
   case 'Hole'
-    circ = [ [cos(aang); sin(aang)], obj.DecorativeHole ];
+    circ1{i} = [ [cos(aang); sin(aang)], obj.Curve{i}.DecorativeHole ];
   case 'Ring2'
-    DecorativeHole = ([cos(aang); sin(aang)]*obj.Wheel1Radius_Inner + [obj.CtrHoleDist; 0]) / obj.Wheel1Radius_Outer;
-    circ = [ [cos(aang); sin(aang)], DecorativeHole ];
-    circ2 = [cos(aang); sin(aang)]*obj.Wheel2Radius;
+    DecorativeHole = (...
+      [cos(aang); sin(aang)]*obj.Curve{i}.Wheel1Radius_Inner + ...
+      [obj.Curve{i}.CtrHoleDist; 0]) / obj.Curve{i}.Wheel1Radius_Outer;
+    circ1{i}  = [ [cos(aang); sin(aang)], DecorativeHole ];
+    circ2{i} = [cos(aang); sin(aang)]*obj.Curve{i}.Wheel2Radius;
+end
 end
 
-% original figure
-close all
-set(0, 'DefaultFigureColor', VideoOpts.BackgroundColor);
+%%
+% time is parametrized as a function of the cumulative distance traversed
+% over the bezier curve, which is the only shared quantity
+TimeFromCurve = cell(1,obj.nCurves);
+TimeFromBez   = cell(1,obj.nCurves);
+for i = 1:obj.nCurves
+  TimeFromBez{i} = [0, cumsum( vecnorm( diff(obj.Curve{i}.BezierPos,1,2), 2, 1 ) )];
+  TimeFromBez{i} = TimeFromBez{i} / TimeFromBez{i}(end);
+  switch obj.TimeRefCurve
+    case 'Bezier'
+      TimeFromCurve{i} = TimeFromBez{i};
+    case 'Wheel'
+      TimeFromCurve{i} = [0, cumsum(vecnorm(diff(obj.Curve{i}.WhCtrPos, 1,2),2,1))];
+      TimeFromCurve{i} = TimeFromCurve{i} / TimeFromCurve{i}(end);
+    case 'Marker'
+      TimeFromCurve{i} = [0, cumsum(vecnorm(diff(obj.Curve{i}.MarkerPos,1,2),2,1))];
+      TimeFromCurve{i} = TimeFromCurve{i} / TimeFromCurve{i}(end);
+    case 'Average'
+    TimeFromCurve_pre = zeros(2,nPts(i));
+    TimeFromCurve_pre(1,:) = [0, cumsum( vecnorm( diff(obj.Curve{i}.BezierPos,1,2), 2, 1 ) )];
+    TimeFromCurve_pre(2,:) = [0, cumsum( vecnorm( diff(obj.Curve{i}.WhCtrPos, 1,2), 2, 1 ) )];
+    TimeFromCurve_pre(1,:) = TimeFromCurve_pre(1,:) / TimeFromCurve_pre(1,end);
+    TimeFromCurve_pre(2,:) = TimeFromCurve_pre(2,:) / TimeFromCurve_pre(2,end);
+    TimeFromCurve{i} = mean(TimeFromCurve_pre,1);
+  case 'Avg_MarkerBezier'
+    TimeFromCurve_pre = zeros(2,nPts(i));
+    TimeFromCurve_pre(1,:) = [0, cumsum( vecnorm( diff(obj.Curve{i}.MarkerPos,1,2), 2, 1 ) )];
+    TimeFromCurve_pre(2,:) = [0, cumsum( vecnorm( diff(obj.Curve{i}.WhCtrPos, 1,2), 2, 1 ) )];
+    TimeFromCurve_pre(1,:) = TimeFromCurve_pre(1,:) / TimeFromCurve_pre(1,end);
+    TimeFromCurve_pre(2,:) = TimeFromCurve_pre(2,:) / TimeFromCurve_pre(2,end);
+    TimeFromCurve{i} = mean(TimeFromCurve_pre,1);
+  end
+end
 
-f1 = figure('Visible','off','Name','Just the curve');
-hold on
-axis equal
-axis off
-%
+% adjust duration of video
+for i = 1:obj.nCurves
+  TimeFromCurve{i} = TimeFromCurve{i}*(obj.VideoTotalTime-obj.VideoAfterTime);
+end
+
+%%
+
 % make sure that everything fits, and the creen ratio is ok
 % if the curve is outside the path, prepare space beforehand
-switch VideoOpts.Orientation
+switch obj.VideoOrientation
   case 'in'
     ExtraBorder = 0;
   case 'out'
     ExtraBorder = 2*max(CenterRadii);
 end
 %
-x0 = min(obj.DecorativeBez(1,:));
-xF = max(obj.DecorativeBez(1,:));
-y0 = min(obj.DecorativeBez(2,:));
-yF = max(obj.DecorativeBez(2,:));
+x0 =  Inf;
+xF = -Inf;
+y0 =  Inf;
+yF = -Inf;
+for i = 1:obj.nCurves
+  x0 = min( [x0, min(obj.Curve{i}.DecorativeBez(1,:)), min(obj.Curve{i}.MarkerPos(1,:)) ]);
+  xF = max( [xF, max(obj.Curve{i}.DecorativeBez(1,:)), max(obj.Curve{i}.MarkerPos(1,:)) ]);
+  y0 = min( [y0, min(obj.Curve{i}.DecorativeBez(2,:)), min(obj.Curve{i}.MarkerPos(2,:)) ]);
+  yF = max( [yF, max(obj.Curve{i}.DecorativeBez(2,:)), max(obj.Curve{i}.MarkerPos(2,:)) ]);
+end
 %
-x0 = min( x0, min(obj.MarkerPos(1,:)) );
-xF = max( xF, max(obj.MarkerPos(1,:)) );
-y0 = min( y0, min(obj.MarkerPos(2,:)) );
-yF = max( yF, max(obj.MarkerPos(2,:)) );
-%
+ExtraBorder = ExtraBorder + min( xF-x0, yF-y0 )*0.05/2; % some percent of extra margin
 x0 = x0 -ExtraBorder;
 xF = xF +ExtraBorder;
 y0 = y0 -ExtraBorder;
@@ -175,28 +190,37 @@ yF = yF +ExtraBorder;
 x_ran = xF - x0;
 y_ran = yF - y0;
 %
-if y_ran/x_ran < VideoOpts.VideoRatio
-  y_ran_new = x_ran*VideoOpts.VideoRatio;
+if y_ran/x_ran < obj.VideoRatio
+  y_ran_new = x_ran*obj.VideoRatio;
   y0 = y0 - (y_ran_new - y_ran)/2;
   yF = yF + (y_ran_new - y_ran)/2;
 else 
-  if y_ran/x_ran > VideoOpts.VideoRatio
-    x_ran_new = y_ran/VideoOpts.VideoRatio;
+  if y_ran/x_ran > obj.VideoRatio
+    x_ran_new = y_ran/obj.VideoRatio;
     x0 = x0 - (x_ran_new - x_ran)/2;
     xF = xF + (x_ran_new - x_ran)/2;
   end
 end
+
+% original figure
+close all
+set(0, 'DefaultFigureColor', obj.BackgroundColor);
+
+f1 = figure('Visible','off','Name','Just the curve');
+hold on
+axis equal
+axis off
 %
 xlim([x0 xF])
 ylim([y0 yF])
-if VideoOpts.VideoRatio == 16/9
+if obj.VideoRatio == 16/9
   set(f1,'PaperPosition',[0 0 [1080 1920]*4],'PaperUnits','points');
 end
 %
 f2 = figure('Visible','off','Name','With circle');
 
 % video object
-switch VideoOpts.Format
+switch obj.VidoFormat
   case 'avi'
     v = VideoWriter(strcat(VidName_use,".avi"),'Motion JPEG AVI');
   otherwise
@@ -206,12 +230,17 @@ v.Quality = 100;
 open(v)
 
 % main loop
+idxx = cell(1,obj.nCurves);
+for i = 1:obj.nCurves
+  idxx{i} = 1:nPts(i);
+end
+
 WB = waitbar(0,strcat('Generating video (',VidName_use,'.mp4)...'), ...
   'Name','Spirograph over Bezier curves by Enciso-Alva (2025)');
-for i = 0:nTimes
+for tt = 0:nTimePts
   % 
   % update progressbar
-  waitbar(i/nTimes,WB);
+  waitbar(tt/nTimePts,WB);
   if getappdata(WB,'canceling')
     disp('Ended by user.')
     close(v);
@@ -219,18 +248,24 @@ for i = 0:nTimes
     break
   end
   %
-  CurrPts = idxx(TimeFromCurve<=i/fps);
-  if ~isempty(CurrPts) % if no points will be added. skip drawing loop
-  %
-  % keep the base elements
   clf(f2)
   copyobj(f1.Children,f2)
   set(0,"CurrentFigure",f2)
-  if VideoOpts.FillBezier
-    fill(obj.DecorativeBez(1,:),obj.DecorativeBez(2,:), VideoOpts.FillBezierColor, 'EdgeColor', 'none')
+  %
+  % base elements
+  for i = 1:obj.nCurves
+    if obj.UseBez
+      %
+    end
+  end
+  if obj.FillBezier
+    fill(obj.DecorativeBez(1,:),obj.DecorativeBez(2,:), obj.FillBezierColor, 'EdgeColor', 'none')
   else 
     plot(obj.DecorativeBez(1,:),obj.DecorativeBez(2,:),'Color',[.4 .4 .4],'LineWidth',2)
   end
+  %
+  CurrPts = idxx(TimeFromCurve<=tt/obj.VideoFPS);
+  if ~isempty(CurrPts) % if no points will be added. skip drawing loop
   %
   % add all strokes of the marker up to the current time
   if obj.Multicolor
@@ -256,17 +291,17 @@ for i = 0:nTimes
   for q = 1:obj.nCurves
     switch obj.Method
       case 'Default'
-        fill(RefWheelCtr(1,q)+circ(1,:)*VideoOpts.WheelRadii(q),RefWheelCtr(2,q)+circ(2,:)*VideoOpts.WheelRadii(q), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
+        fill(RefWheelCtr(1,q)+circ1(1,:)*VideoOpts.WheelRadii(q),RefWheelCtr(2,q)+circ1(2,:)*VideoOpts.WheelRadii(q), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
       case 'Hole'
         th = RefAngle(q);
-        rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ * VideoOpts.WheelRadii(q);
+        rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ1 * VideoOpts.WheelRadii(q);
         fill(RefWheelCtr(1,q)+rolled_circ(1,:),RefWheelCtr(2,q)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
         %
         rolled_hole = [cos(th), -sin(th); sin(th), cos(th)] * obj.DecorativeHole*VideoOpts.WheelRadii(q);
         plot(RefWheelCtr(1,q)+rolled_hole(1,:), RefWheelCtr(2,q)+rolled_hole(2,:), 'Color',[0,0,0,0.5])
       case 'Ring2'
         th = RefAngle(q);
-        rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ * VideoOpts.WheelRadii(q);
+        rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ1 * VideoOpts.WheelRadii(q);
         fill(RefWheelCtr(1,q)+rolled_circ(1,:),RefWheelCtr(2,q)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
     end
     for w = 1:size(aux_angles,2)
@@ -312,7 +347,7 @@ end
 
 %%
 % stop for some time after everything is finished, WITH the wheel on
-for stopper = 0:(fps*(obj.VideoAfterTime/4))
+for stopper = 0:(obj.VideoFPS*(obj.VideoAfterTime/4))
   writeVideo(v,getframe)
 end
 
@@ -347,7 +382,7 @@ end
 
 %%
 % stop for some time after everything is finished
-for stopper = 0:(fps*(3*obj.VideoAfterTime/4))
+for stopper = 0:(obj.VideoFPS*(3*obj.VideoAfterTime/4))
   writeVideo(v,getframe)
 end
 
