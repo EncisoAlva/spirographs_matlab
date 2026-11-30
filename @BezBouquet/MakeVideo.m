@@ -292,7 +292,7 @@ for tt = 0:nTimePts
       % the white dot is unnecessarily challenging
       RefBez = obj.Curve{i}.BezierPos(:,CurrPt);
       %
-      switch obj.Method
+      switch obj.Curve{i}.Method
         case 'Default'
           fill(RefWheelCtr(1)+circ1{i}(1,:)*CenterRadii(i),RefWheelCtr(2)+circ1{i}(2,:)*CenterRadii(i), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
         case 'Hole'
@@ -316,7 +316,7 @@ for tt = 0:nTimePts
       end
       %
       % second wheel, specific to the Ring2 method
-      switch obj.Method
+      switch obj.Curve{i}.Method
         case 'Ring2'
           th2 = obj.Curve{i}.MarkerAngleW1Inn(CurrPt);
           rolled1_circ2 = [cos(th2), -sin(th2); sin(th2), cos(th2)]*(circ2{i} + ...
@@ -353,7 +353,7 @@ for tt = 0:nTimePts
       CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
       RefWheelCtr = obj.Curve{i}.WhCtrPos(:,CurrPt);
       RefAngle    = obj.Curve{i}.MarkerAngle(CurrPt);
-      switch obj.Method
+      switch obj.Curve{i}.Method
         case 'Ring2'
           th = RefAngle;
           RefPt2 = [cos(th), -sin(th); sin(th), cos(th)] *( ...
@@ -392,33 +392,17 @@ for dummyvar = 1:1
   %
   % curves
   for i = 1:obj.nCurves
-    CurrPts = idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS);
-    if isempty(CurrPts)
-      continue
-    end
     if obj.Curve{i}.Multicolor
       % add NaN so that Matlab understands that it is not a closed curve
-      drawPts = [ obj.Curve{i}.MarkerPos(:,CurrPts), NaN(2,1)];
-      drawCol = [ obj.Curve{i}.ColorFunc(:,CurrPts)'; NaN(1,3)];
+      drawPts = [ obj.Curve{i}.MarkerPos,  NaN(2,1)];
+      drawCol = [ obj.Curve{i}.ColorFunc'; NaN(1,3)];
       fill(drawPts(1,:),drawPts(2,:), 'k',...
         'FaceVertexCData',drawCol,'EdgeColor','interp','LineWidth',obj.LineWidth)
     else
-      plot(obj.Curve{i}.MarkerPos(1,CurrPts),obj.Curve{i}.MarkerPos(2,CurrPts),...
+      plot(obj.Curve{i}.MarkerPos(1,:),obj.Curve{i}.MarkerPos(2,:),...
         'Color',obj.Curve{i}.ColorVector{1},'LineWidth',obj.LineWidth)
     end
   end
-  %
-  % marker points, for visibility
-  for i = 1:obj.nCurves
-    CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
-    if obj.Curve{i}.Multicolor
-      scatter(obj.Curve{i}.MarkerPos(1,CurrPt),obj.Curve{i}.MarkerPos(2,CurrPt),20,obj.Curve{i}.ColorFunc(:,CurrPt)','filled')
-    else 
-      scatter(obj.Curve{i}.MarkerPos(1,CurrPt),obj.Curve{i}.MarkerPos(2,CurrPt),20,obj.Curve{i}.ColorVector{1},'filled')
-    end
-  end
-  %
-  writeVideo(v,getframe)
 end
 
 %%
