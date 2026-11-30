@@ -254,93 +254,115 @@ for tt = 0:nTimePts
   %
   % base elements
   for i = 1:obj.nCurves
-    if obj.UseBez
+    if obj.UseBez(i)
+      if obj.FillBezier
+        fill(obj.Curve{i}.DecorativeBez(1,:),obj.Curve{i}.DecorativeBez(2,:), obj.Curve{i}.FillBezierColor, 'EdgeColor', 'none')
+      else 
+        plot(obj.Curve{i}.DecorativeBez(1,:),obj.Curve{i}.DecorativeBez(2,:),'Color',[.4 .4 .4],'LineWidth',2)
+      end
+    end
+  end
+  %
+  % curves
+  for i = 1:obj.nCurves
+    CurrPts = idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS);
+    if isempty(CurrPts)
+      continue
+    end
+    if obj.Curve{i}.Multicolor
+      % add NaN so that Matlab understands that it is not a closed curve
+      drawPts = [ obj.Curve{i}.MarkerPos(:,CurrPts), NaN(2,1)];
+      drawCol = [ obj.Curve{i}.ColorFunc(:,CurrPts)'; NaN(1,3)];
+      fill(drawPts(1,:),drawPts(2,:), 'k',...
+        'FaceVertexCData',drawCol,'EdgeColor','interp','LineWidth',obj.LineWidth)
+    else
+      plot(obj.Curve{i}.MarkerPos(1,CurrPts),obj.Curve{i}.MarkerPos(2,CurrPts),...
+        'Color',obj.Curve{i}.ColorVector{1},'LineWidth',obj.LineWidth)
+    end
+  end
+  %
+  % for the wheels, if needed
+  for i = 1:obj.nCurves
+    if obj.UseWheel(i)
+      CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
+      % locate center of wheels
+      RefWheelCtr = obj.Curve{i}.WhCtrPos(:,CurrPt);
+      RefAngle    = obj.Curve{i}.MarkerAngle(CurrPt);
       %
+      % the white dot is unnecessarily challenging
+      RefBez = obj.Curve{i}.BezierPos(:,CurrPt);
+      %
+      switch obj.Method
+        case 'Default'
+          fill(RefWheelCtr(1)+circ1{i}(1,:)*CenterRadii(i),RefWheelCtr(2)+circ1{i}(2,:)*CenterRadii(i), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
+        case 'Hole'
+          th = RefAngle;
+          rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ1{i} * CenterRadii(i);
+          fill(RefWheelCtr(1)+rolled_circ(1,:),RefWheelCtr(2)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
+          %
+          rolled_hole = [cos(th), -sin(th); sin(th), cos(th)] * obj.Curve{i}.DecorativeHole*CenterRadii(i);
+          plot(RefWheelCtr(1)+rolled_hole(1,:), RefWheelCtr(2)+rolled_hole(2,:), 'Color',[0,0,0,0.5])
+        case 'Ring2'
+          th = RefAngle;
+          rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ1{i} * CenterRadii(i);
+          fill(RefWheelCtr(1)+rolled_circ(1,:),RefWheelCtr(2)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
+      end
+      %
+      % these are drawn to emphasize that the rolling wheels are rolling
+      for w = 1:size(aux_angles,2)
+        plot(RefWheelCtr(1)+[0,cos(aux_angles(w)+RefAngle)*CenterRadii(i)],...
+             RefWheelCtr(2)+[0,sin(aux_angles(w)+RefAngle)*CenterRadii(i)],...
+             'Color',[0,0,0,0.5])
+      end
+      %
+      % second wheel, specific to the Ring2 method
+      switch obj.Method
+        case 'Ring2'
+          th2 = obj.Curve{i}.MarkerAngleW1Inn(CurrPt);
+          rolled1_circ2 = [cos(th2), -sin(th2); sin(th2), cos(th2)]*(circ2{i} + ...
+            [obj.Curve{i}.Wheel1Radius_Inner-obj.Curve{i}.Wheel2Radius; 0]);
+          rolled2_circ2 = [cos(th), -sin(th); sin(th), cos(th)] * ( rolled1_circ2 + [obj.Curve{i}.CtrHoleDist; 0]); 
+          fill(RefWheelCtr(1)+rolled2_circ2(1,:),RefWheelCtr(2)+rolled2_circ2(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
+          %
+          for w = 1:2:size(aux_angles,2)
+            th3 = obj.Curve{i}.MarkerAngleW1Inn(CurrPt)/(obj.Curve{i}.Wheel2Radius/obj.Curve{i}.Wheel1Radius_Inner);
+            aux_pts = [0,cos(aux_angles(w)-th3); 0,sin(aux_angles(w)-th3)] * obj.Curve{i}.Wheel2Radius;
+            rolld1_aux_pts = [cos(th2), -sin(th2); sin(th2), cos(th2)] * (aux_pts + [obj.Curve{i}.Wheel1Radius_Inner-obj.Curve{i}.Wheel2Radius; 0]);
+            rolld2_aux_pts = [cos(th), -sin(th); sin(th), cos(th)] * ( rolld1_aux_pts + [obj.Curve{i}.CtrHoleDist; 0]); 
+            plot(RefWheelCtr(1)+rolld2_aux_pts(1,:), RefWheelCtr(2)+rolld2_aux_pts(2,:), 'Color',[0,0,0,0.5])
+          end
+      end
+      % the white point
+      scatter(RefBez(1),RefBez(2),10,'white','filled')
     end
   end
-  if obj.FillBezier
-    fill(obj.DecorativeBez(1,:),obj.DecorativeBez(2,:), obj.FillBezierColor, 'EdgeColor', 'none')
-  else 
-    plot(obj.DecorativeBez(1,:),obj.DecorativeBez(2,:),'Color',[.4 .4 .4],'LineWidth',2)
-  end
   %
-  CurrPts = idxx(TimeFromCurve<=tt/obj.VideoFPS);
-  if ~isempty(CurrPts) % if no points will be added. skip drawing loop
-  %
-  % add all strokes of the marker up to the current time
-  if obj.Multicolor
-    % add NaN so that Matlab understands that it is not a closed curve
-    drawPts = [ obj.MarkerPos(:,CurrPts), NaN(2,1)];
-    drawCol = [ obj.ColorFunc(:,CurrPts)'; NaN(1,3)];
-    fill(drawPts(1,:),drawPts(2,:), 'k',...
-      'FaceVertexCData',drawCol,'EdgeColor','interp','LineWidth',VideoOpts.LineWidth)
-  else
-    plot(obj.MarkerPos(1,CurrPts),obj.MarkerPos(2,CurrPts),...
-      'Color',obj.ColorVector{1},'LineWidth',VideoOpts.LineWidth)
-  end
-  %
-  jj = min( [max(CurrPts), nPts]);
-  %
-  % locate center of wheels
-  RefWheelCtr = obj.WhCtrPos(:,jj);
-  RefAngle    = obj.MarkerAngle(jj);
-  %
-  % the white dot is unnecessarily challenging
-  RefBez = obj.BezierPos(:,jj);
-  %
-  for q = 1:obj.nCurves
-    switch obj.Method
-      case 'Default'
-        fill(RefWheelCtr(1,q)+circ1(1,:)*VideoOpts.WheelRadii(q),RefWheelCtr(2,q)+circ1(2,:)*VideoOpts.WheelRadii(q), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
-      case 'Hole'
-        th = RefAngle(q);
-        rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ1 * VideoOpts.WheelRadii(q);
-        fill(RefWheelCtr(1,q)+rolled_circ(1,:),RefWheelCtr(2,q)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
-        %
-        rolled_hole = [cos(th), -sin(th); sin(th), cos(th)] * obj.DecorativeHole*VideoOpts.WheelRadii(q);
-        plot(RefWheelCtr(1,q)+rolled_hole(1,:), RefWheelCtr(2,q)+rolled_hole(2,:), 'Color',[0,0,0,0.5])
-      case 'Ring2'
-        th = RefAngle(q);
-        rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ1 * VideoOpts.WheelRadii(q);
-        fill(RefWheelCtr(1,q)+rolled_circ(1,:),RefWheelCtr(2,q)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
-    end
-    for w = 1:size(aux_angles,2)
-      plot(RefWheelCtr(1,q)+[0,cos(aux_angles(w)+RefAngle(q))*CenterRadii(q)],...
-           RefWheelCtr(2,q)+[0,sin(aux_angles(w)+RefAngle(q))*CenterRadii(q)],...
-        'Color',[0,0,0,0.5])
-    end
-    % scond whel, specific to the Ring2 method
-    switch obj.Method
-      case 'Ring2'
-        th2 = obj.MarkerAngleW1Inn(jj);
-        rolled1_circ2 = [cos(th2), -sin(th2); sin(th2), cos(th2)]*(circ2 + [obj.Wheel1Radius_Inner-obj.Wheel2Radius; 0]);
-        rolled2_circ2 = [cos(th), -sin(th); sin(th), cos(th)] * ( rolled1_circ2 + [obj.CtrHoleDist; 0]); 
-        fill(RefWheelCtr(1,q)+rolled2_circ2(1,:),RefWheelCtr(2,q)+rolled2_circ2(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
-        %
-        for w = 1:2:size(aux_angles,2)
-          %aux_pts = [0,cos(aux_angles(w)); 0,sin(aux_angles(w))] * obj.Wheel2Radius;
-          th3 = obj.MarkerAngleW1Inn(jj)/(obj.Wheel2Radius/obj.Wheel1Radius_Inner);
-          aux_pts = [0,cos(aux_angles(w)-th3); 0,sin(aux_angles(w)-th3)] * obj.Wheel2Radius;
-          rolld1_aux_pts = [cos(th2), -sin(th2); sin(th2), cos(th2)] * (aux_pts + [obj.Wheel1Radius_Inner-obj.Wheel2Radius; 0]);
-          rolld2_aux_pts = [cos(th), -sin(th); sin(th), cos(th)] * ( rolld1_aux_pts + [obj.CtrHoleDist; 0]); 
-          plot(RefWheelCtr(1,q)+rolld2_aux_pts(1,:), RefWheelCtr(2,q)+rolld2_aux_pts(2,:), 'Color',[0,0,0,0.5])
-        end
+  % marker points, for visibility
+  for i = 1:obj.nCurves
+    CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
+    if obj.Curve{i}.Multicolor
+      scatter(obj.Curve{i}.MarkerPos(1,CurrPt),obj.Curve{i}.MarkerPos(2,CurrPt),20,obj.Curve{i}.ColorFunc(:,CurrPt)','filled')
+    else 
+      scatter(obj.Curve{i}.MarkerPos(1,CurrPt),obj.Curve{i}.MarkerPos(2,CurrPt),20,obj.Curve{i}.ColorVector{1},'filled')
     end
   end
-  if obj.Multicolor
-    scatter(obj.MarkerPos(1,jj),obj.MarkerPos(2,jj),20,obj.ColorFunc(:,jj)','filled')
-  else 
-    scatter(obj.MarkerPos(1,jj),obj.MarkerPos(2,jj),20,obj.ColorVector{1},'filled')
-  end
-  scatter(RefBez(1),RefBez(2),10,'white','filled')
-  switch obj.Method
-    case 'Ring2'
-      RefPt2 = [cos(th), -sin(th); sin(th), cos(th)] *( ...
-        [cos(obj.MarkerAngleW1Inn(jj)); sin(obj.MarkerAngleW1Inn(jj))] * obj.Wheel1Radius_Inner ...
-        + [obj.CtrHoleDist; 0] ...
-        ) + RefWheelCtr;
-      scatter(RefPt2(1),RefPt2(2),10,'white','filled')
-  end
+  %
+  % extra white point for ring2 method
+  for i = 1:obj.nCurves
+    if obj.UseWheel(i)
+      CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
+      RefWheelCtr = obj.Curve{i}.WhCtrPos(:,CurrPt);
+      RefAngle    = obj.Curve{i}.MarkerAngle(CurrPt);
+      switch obj.Method
+        case 'Ring2'
+          th = RefAngle;
+          RefPt2 = [cos(th), -sin(th); sin(th), cos(th)] *( ...
+            [cos(obj.Curve{i}.MarkerAngleW1Inn(CurrPt)); sin(obj.Curve{i}.MarkerAngleW1Inn(CurrPt))] * obj.Curve{i}.Wheel1Radius_Inner ...
+            + [obj.Curve{i}.CtrHoleDist; 0] ...
+            ) + RefWheelCtr;
+          scatter(RefPt2(1),RefPt2(2),10,'white','filled')
+      end
+    end
   end
   writeVideo(v,getframe)
 end
@@ -352,32 +374,51 @@ for stopper = 0:(obj.VideoFPS*(obj.VideoAfterTime/4))
 end
 
 % plot again, without the wheel
-for tmp = 1:1
-  % keep the base elements
+for dummyvar = 1:1
   clf(f2)
   copyobj(f1.Children,f2)
   set(0,"CurrentFigure",f2)
   %
-  % add bezier path ONLY if requested
-  if VideoOpts.FillBezier
-    fill(obj.DecorativeBez(1,:),obj.DecorativeBez(2,:), VideoOpts.FillBezierColor, 'EdgeColor', 'none')
-  end
-  % add all strokes of the marker up to the current time
-  if VideoOpts.FillMarkerCurve
-    fill(obj.MarkerPos(1,:),obj.MarkerPos(2,:),obj.ColorVector, 'EdgeColor', 'none')
-  else
-    if obj.Multicolor
-      % add NaN so that Matlab understands that it is not a closed curve
-      drawPts = [ obj.MarkerPos, NaN(2,1)];
-      drawCol = [ obj.ColorFunc'; NaN(1,3)];
-      fill(drawPts(1,:),drawPts(2,:), 'k',...
-        'FaceVertexCData',drawCol,'EdgeColor','interp','LineWidth',VideoOpts.LineWidth)
-    else
-      plot(obj.MarkerPos(1,:),obj.MarkerPos(2,:),...
-        'Color',obj.ColorVector{1},'LineWidth',VideoOpts.LineWidth)
+  % base elements
+  for i = 1:obj.nCurves
+    if obj.UseBez(i)
+      if obj.FillBezier
+        fill(obj.Curve{i}.DecorativeBez(1,:),obj.Curve{i}.DecorativeBez(2,:), obj.Curve{i}.FillBezierColor, 'EdgeColor', 'none')
+      else 
+        plot(obj.Curve{i}.DecorativeBez(1,:),obj.Curve{i}.DecorativeBez(2,:),'Color',[.4 .4 .4],'LineWidth',2)
+      end
     end
   end
   %
+  % curves
+  for i = 1:obj.nCurves
+    CurrPts = idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS);
+    if isempty(CurrPts)
+      continue
+    end
+    if obj.Curve{i}.Multicolor
+      % add NaN so that Matlab understands that it is not a closed curve
+      drawPts = [ obj.Curve{i}.MarkerPos(:,CurrPts), NaN(2,1)];
+      drawCol = [ obj.Curve{i}.ColorFunc(:,CurrPts)'; NaN(1,3)];
+      fill(drawPts(1,:),drawPts(2,:), 'k',...
+        'FaceVertexCData',drawCol,'EdgeColor','interp','LineWidth',obj.LineWidth)
+    else
+      plot(obj.Curve{i}.MarkerPos(1,CurrPts),obj.Curve{i}.MarkerPos(2,CurrPts),...
+        'Color',obj.Curve{i}.ColorVector{1},'LineWidth',obj.LineWidth)
+    end
+  end
+  %
+  % marker points, for visibility
+  for i = 1:obj.nCurves
+    CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
+    if obj.Curve{i}.Multicolor
+      scatter(obj.Curve{i}.MarkerPos(1,CurrPt),obj.Curve{i}.MarkerPos(2,CurrPt),20,obj.Curve{i}.ColorFunc(:,CurrPt)','filled')
+    else 
+      scatter(obj.Curve{i}.MarkerPos(1,CurrPt),obj.Curve{i}.MarkerPos(2,CurrPt),20,obj.Curve{i}.ColorVector{1},'filled')
+    end
+  end
+  %
+  writeVideo(v,getframe)
 end
 
 %%
