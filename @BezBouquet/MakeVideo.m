@@ -20,10 +20,17 @@
 % ** No explicit output. Video is saved to path. **
 %
 %
-function MakeVideo( obj, VidName, VideoOpts, varargin )
+function MakeVideo( obj, varargin )
+
+% video name
+if ~isempty(varargin)
+  VidName = varargin{1};
+else
+  VidName = Animation;
+end
 
 % I want the videos to be ordered by date, by default
-if isfield(VideoOpts, 'AddDateTimeIndex') && VideoOpts.AddDateTimeIndex
+if obj.AddDateTimeIndex
   DateTimeNow = datetime('now');
   DateTimeNow.Format = 'yyMMdd-HH';
   DateTimeStr = string(DateTimeNow);
@@ -41,74 +48,45 @@ else
 end
 
 % determine duration of the video
-if size(varargin,2) > 0
-  TotalTime = varargin{1};
-else
-  TotalTime = 30;
+if size(varargin,2) > 1
+  obj.VideoTotalTime = varargin{2};
 end
-if size(varargin,2) > 0
-  AfterTime = varargin{2};
-else
-  AfterTime = 7.5;
+if size(varargin,2) > 2
+  obj.VideoAfterTime = varargin{3};
 end
 
 % parameters
-nCenters = size(VideoOpts.WhoIsCenter,2);
-if size(VideoOpts.WheelRadii,2) < max(VideoOpts.WhoIsCenter)
-  WhoIsCenter_mod = mod(VideoOpts.WhoIsCenter-1, size(VideoOpts.WheelRadii,2)) + 1;
-  CenterRadii = VideoOpts.WheelRadii(WhoIsCenter_mod);
-else
-  CenterRadii = VideoOpts.WheelRadii(VideoOpts.WhoIsCenter);
+CenterRadii = zeros(1, obj.nCurves);
+for i = 1:obj.nCurves
+  CenterRadii(i) = obj.Curve{i}.Wheel1Radius;
 end
 
 %%
-% handle optional arguments
-if ~isfield(VideoOpts, 'LineWidth')
-  VideoOpts.LineWidth = 2;
-end
-if ~isfield(VideoOpts,'Ratio')
-  ExpectedRatio = 1;
-else
-  ExpectedRatio =  VideoOpts.Ratio;
-end
-if ~isfield(VideoOpts,'Format') 
-  VideoOpts.format = 'mp4';
-end
-if ~isfield(VideoOpts,'Orientation')
-  VideoOpts.Orientation = 'in';
-end
-if ~isfield(VideoOpts, 'BackgroundColor')
-  VideoOpts.BackgroundColor = 'black';
-end
-if ~isfield(VideoOpts, 'FillBezier')
-  VideoOpts.FillBezier      = false;
-end
-if ~isfield(VideoOpts, 'FillBezierColor')
-  VideoOpts.FillBezierColor = 'black'; % non-empty color
-end
-if ~isfield(VideoOpts, 'FillMarkerCurve')
-  VideoOpts.FillMarkerCurve = false;
-end
-
 % PATCH
-nPts = min( [size(obj.BezierPos,2), size(obj.WhCtrPos,2), size(obj.MarkerPos,2), size(obj.MarkerAngle,2), size(obj.LocTime,2) ]);
-if size(obj.BezierPos,2) > nPts
-  obj.BezierPos = obj.BezierPos(:,1:nPts);
+for i = 1:obj.nCurves
+nPts = min( [...
+  size(obj.Curve{i}.BezierPos,2), size(obj.Curve{i}.WhCtrPos,2), ...
+  size(obj.Curve{i}.MarkerPos,2), size(obj.Curve{i}.MarkerAngle,2), ...
+  size(obj.Curve{i}.LocTime,2), size(obj.Curve{i}.ColorFunc,2)...
+  ]);
+if size(obj.Curve{i}.BezierPos,2) > nPts
+  obj.Curve{i}.BezierPos = obj.Curve{i}.BezierPos(:,1:nPts);
 end
-if size(obj.WhCtrPos,2) > nPts
-  obj.WhCtrPos = obj.WhCtrPos(:,1:nPts);
+if size(obj.Curve{i}.WhCtrPos,2) > nPts
+  obj.Curve{i}.WhCtrPos = obj.Curve{i}.WhCtrPos(:,1:nPts);
 end
-if size(obj.MarkerPos,2) > nPts
-  obj.MarkerPos = obj.MarkerPos(:,1:nPts);
+if size(obj.Curve{i}.MarkerPos,2) > nPts
+  obj.Curve{i}.MarkerPos = obj.Curve{i}.MarkerPos(:,1:nPts);
 end
-if size(size(obj.MarkerAngle,2),2) > nPts
-  obj.MarkerAngle = obj.MarkerAngle(:,1:nPts);
+if size(obj.Curve{i}.MarkerAngle,2) > nPts
+  obj.Curve{i}.MarkerAngle = obj.Curve{i}.MarkerAngle(:,1:nPts);
 end
-if size(obj.LocTime,2) > nPts
-  obj.LocTime = obj.LocTime(1:nPts);
+if size(obj.Curve{i}.LocTime,2) > nPts
+  obj.Curve{i}.LocTime = obj.Curve{i}.LocTime(1:nPts);
 end
-if size(obj.ColorFunc,2) > nPts
-  obj.ColorFunc = obj.ColorFunc(:,1:nPts);
+if size(obj.Curve{i}.ColorFunc,2) > nPts
+  obj.Curve{i}.ColorFunc = obj.Curve{i}.ColorFunc(:,1:nPts);
+end
 end
 
 %%
@@ -137,7 +115,7 @@ switch VideoOpts.TimeRefCurve
 end
 
 % duration of video
-TimeFromCurve = TimeFromCurve*((TotalTime-AfterTime)/TimeFromCurve(end));
+TimeFromCurve = TimeFromCurve*((obj.VideoTotalTime-obj.VideoAfterTime)/TimeFromCurve(end));
 
 % parameters
 fps     = 30;
@@ -197,13 +175,13 @@ yF = yF +ExtraBorder;
 x_ran = xF - x0;
 y_ran = yF - y0;
 %
-if y_ran/x_ran < ExpectedRatio
-  y_ran_new = x_ran*ExpectedRatio;
+if y_ran/x_ran < VideoOpts.VideoRatio
+  y_ran_new = x_ran*VideoOpts.VideoRatio;
   y0 = y0 - (y_ran_new - y_ran)/2;
   yF = yF + (y_ran_new - y_ran)/2;
 else 
-  if y_ran/x_ran > ExpectedRatio
-    x_ran_new = y_ran/ExpectedRatio;
+  if y_ran/x_ran > VideoOpts.VideoRatio
+    x_ran_new = y_ran/VideoOpts.VideoRatio;
     x0 = x0 - (x_ran_new - x_ran)/2;
     xF = xF + (x_ran_new - x_ran)/2;
   end
@@ -211,7 +189,7 @@ end
 %
 xlim([x0 xF])
 ylim([y0 yF])
-if ExpectedRatio == 16/9
+if VideoOpts.VideoRatio == 16/9
   set(f1,'PaperPosition',[0 0 [1080 1920]*4],'PaperUnits','points');
 end
 %
@@ -275,7 +253,7 @@ for i = 0:nTimes
   % the white dot is unnecessarily challenging
   RefBez = obj.BezierPos(:,jj);
   %
-  for q = 1:nCenters
+  for q = 1:obj.nCurves
     switch obj.Method
       case 'Default'
         fill(RefWheelCtr(1,q)+circ(1,:)*VideoOpts.WheelRadii(q),RefWheelCtr(2,q)+circ(2,:)*VideoOpts.WheelRadii(q), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
@@ -322,11 +300,6 @@ for i = 0:nTimes
   scatter(RefBez(1),RefBez(2),10,'white','filled')
   switch obj.Method
     case 'Ring2'
-      %scatter(RefBez(1),RefBez(2),10,'white','filled')
-      % RefPt2 = [cos(th), -sin(th); sin(th), cos(th)] *( ...
-      %   [cos(obj.MarkerAngleW1Inn(jj)), sin(obj.MarkerAngleW1Inn(jj))] * obj.Wheel1Radius_Inner ...
-      %   + [obj.CtrHoleDist; 0] ...
-      %   ) + RefWheelCtr;
       RefPt2 = [cos(th), -sin(th); sin(th), cos(th)] *( ...
         [cos(obj.MarkerAngleW1Inn(jj)); sin(obj.MarkerAngleW1Inn(jj))] * obj.Wheel1Radius_Inner ...
         + [obj.CtrHoleDist; 0] ...
@@ -339,7 +312,7 @@ end
 
 %%
 % stop for some time after everything is finished, WITH the wheel on
-for stopper = 0:(fps*(AfterTime/4))
+for stopper = 0:(fps*(obj.VideoAfterTime/4))
   writeVideo(v,getframe)
 end
 
@@ -374,7 +347,7 @@ end
 
 %%
 % stop for some time after everything is finished
-for stopper = 0:(fps*(3*AfterTime/4))
+for stopper = 0:(fps*(3*obj.VideoAfterTime/4))
   writeVideo(v,getframe)
 end
 

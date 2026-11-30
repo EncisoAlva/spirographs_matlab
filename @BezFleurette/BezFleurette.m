@@ -1,4 +1,4 @@
-classdef BezFleurette < handle
+classdef BezFleurette < matlab.mixin.Copyable
   properties
     Method
     BPath
@@ -99,6 +99,7 @@ classdef BezFleurette < handle
     %
     PlotPath( obj )
     %%%  METHODS ; OUTPUT = YES  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    obj_copy = MakeCopy( obj )
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
   end
   methods (Static)

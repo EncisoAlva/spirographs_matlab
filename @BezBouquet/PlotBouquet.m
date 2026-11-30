@@ -1,7 +1,7 @@
-function PlotBouqut( obj )
+function PlotBouquet( obj )
 
+% process colors, due to updates
 for i = 1:obj.nCurves
-  % process colors, due to updates
   obj.Curve{i}.ProcessColors()
 end
 
@@ -19,7 +19,7 @@ end
 set(gca,'Color','k')
 
 for i = 1:obj.nCurves
-  if obj.HasRefBez(i)
+  if obj.UseBez(i)
     % fill the bezier curve, for reference
     if obj.DebugFig
       fill(obj.Curve{i}.DecorativeBez(1,:),obj.Curve{i}.DecorativeBez(2,:), ...
@@ -33,7 +33,7 @@ end
 
 % actual plot
 for i = 1:obj.nCurves
-  if obj.Multicolor
+  if obj.Curve{i}.Multicolor
     drawPts = [ obj.Curve{i}.MarkerPos, NaN(2,1)];
     drawCol = [ obj.Curve{i}.ColorFunc'; NaN(1,3)];
     fill(drawPts(1,:),drawPts(2,:),...
@@ -55,7 +55,7 @@ if obj.Curve{i}.Multicolor
       ColorVal = cumsum([0, vecnorm( diff( obj.Curve{i}.BezierPos, 1,2), 2,1 )]);
   end
   ColorVal = ColorVal/ColorVal(end);
-  for rref = 0:(0.5/obj.ColorCycles):1
+  for rref = 0:(0.5/obj.Curve{i}.ColorCycles):1
     [~,iidx] = max(ColorVal(ColorVal<=rref));
     scatter(obj.Curve{i}.MarkerPos(1,iidx),obj.Curve{i}.MarkerPos(2,iidx),'red','filled','o')
   end

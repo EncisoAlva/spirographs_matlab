@@ -1,17 +1,21 @@
 function AddFleurette( obj, Curve, ExtraOpts )
 
+% updating parameters
 obj.nCurves = obj.nCurves + 1;
+obj.Curve{end+1} = Curve;
 
-obj.Curve{end+1} = Curve
-
+% use Bezier curve as reference?
 if isfield( ExtraOpts, 'MakeRefBez' )
-  if ExtraOpts.MakeRefBez
-    obj.HasRefBez(end+1) = true;
-  else
-    obj.HasRefBez(end+1) = false;
-  end
+  obj.UseBez(end+1) = ExtraOpts.MakeRefBez;
 else
-  obj.HasRefBez(end+1) = false;
+  obj.UseBez(end+1) = false;
+end
+
+% plot rolling wheels?
+if isfield( ExtraOpts, 'PlotWheel' )
+  obj.UseWheel = ExtraOpts.PlotWheel;
+else
+  obj.UseWheel(end+1) = true;
 end
 
 end

@@ -1,9 +1,10 @@
-classdef BezBouquet < handle
+classdef BezBouquet < matlab.mixin.Copyable
   properties
     nCurves
     Curve
     %
-    HasRefBez
+    UseBez
+    UseWheel
     %
     DebugFig
     %
@@ -14,25 +15,31 @@ classdef BezBouquet < handle
     WhoIsCenter
     TimeRefCurve
     AddDateTimeIndex
+    %
+    VideoTotalTime
+    VideoAfterTime
+    VideoBeforeTime
   end
 
   methods
     %%%  CONSTRUCTORS  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     function obj = BezBouquet( varargin )
-      if length(varargin, 2) > 0
-        if length(varargin, 2) == 1
-          % only on curve is given
-          obj.nCurves = 1;
-          obj.Curve = { varargin{1} };
-          obj.HasRefBez = [true]
-        length(varargin, 2) > 1
-          % loop over named parameters
-          % to be coded later
+      if isempty(varargin)
+        % empty object
+        obj.nCurves  = 0;
+        obj.Curve    = { };
+        obj.UseBez   = [];
+        obj.UseWheel = [];
+      else
+        if isscalar(varargin)
+          % exactly one curve is given and nothing more
+          obj.nCurves  = 1;
+          obj.Curve    = { varargin{1} };
+          obj.UseBez   = true;
+          obj.UseWheel = true;
         else
-          % empty object
-          obj.nCurves = 0;
-          obj.Curve = { };
-          obj.HasRefBez = [];
+          % loop over named parameters
+          % to be coded
         end
       end
       %
@@ -50,12 +57,22 @@ classdef BezBouquet < handle
       %obj.TimeRefCurve = 'Marker';
       %obj.TimeRefCurve = 'Avg_MarkerBezier';
       obj.AddDateTimeIndex = true;
+      %
+      obj.VideoTotalTime  = 30;
+      obj.VideoAfterTime  =  7.5;
+      obj.VideoBeforeTime =  0;
+      %
+      obj.BackgroundColor = 'black';
+      obj.FillBezier      = false;
+      obj.FillBezierColor = 'black'; % non-empty color
+      obj.FillMarkerCurve = false;
     end
     %%%  METHODS ; OUTPUT = NO   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     AddFleurette( obj, Curve, ExtraOpts )
     MergeBouquet( obj, obj_other )
     %ProcessBouquet( obj )
-    MakeVideo( obj, VidName, VideoOpts, varargin )
+    MakeVideo( obj, VidName, varargin )
+    UpdateParameters( obj, VideoOpts )
     %
     PlotBouquet( obj )
     %%%  METHODS ; OUTPUT = YES  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

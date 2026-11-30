@@ -1,11 +1,13 @@
 function MergeBouquet( obj, obj_other )
 
+% add all other curves
 for i = 1:obj_other.nCurves
-  obj.Curve{end+1} = obj_other.Curve{i}
+  obj.Curve{end+1} = obj_other.Curve{i};
 end
 
-obj.HasRefBez = [ obj.HasRefBez, obj_other.HasRefBez ]
-
-obj.nCurves = obj.nCurves + obj_other.nCurves;
+% update parameters
+obj.UseBez   = [ obj.UseBez,   obj_other.UseBez   ];
+obj.UseWheel = [ obj.UseWheel, obj_other.UseWheel ];
+obj.nCurves  = obj.nCurves + obj_other.nCurves;
 
 end
