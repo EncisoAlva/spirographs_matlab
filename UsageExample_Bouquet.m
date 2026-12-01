@@ -7,10 +7,10 @@ Flower1.BPath.Shift( 2 );
 %Flower1.PlotPath()
 
 % load path from indexed example
-Flower1.LoadHolePath( 'IndexedCurve', 'Circlegon', 2 )
-Flower1.HPath.Rotate( -pi/4 );
+Flower1.LoadHolePath( 'IndexedCurve', 'Polygon', 4 )
 Flower1.HPath.FitBox( [0.49, 0.49]' )
-Flower1.HPath.Translate( [0,0.25]' )
+Flower1.HPath.Rotate( -pi/4 );
+Flower1.HPath.Translate( [0,0.5]' )
 Flower1.HPath.Rotate( -pi/2 );
 Flower1.HPath.PlotHole()
 
@@ -20,7 +20,7 @@ Flower1.SetupHole( true )
 % update all relevant parameter with each change of ratios
 Flower1.AutoUpdate = true;
 
-Flower1.Set_Wheel1BezRatio( 9, 8 );
+Flower1.Set_Wheel1BezRatio( 6, 5 );
 
 % declaring common colors
 Cmarigold  = [234, 162,  33]/255;
@@ -52,10 +52,9 @@ Flower2.BPath.Flip();
 Flower2.BPath.Shift( 2 );
 
 % load path from indexed example
-Flower2.LoadHolePath( 'IndexedCurve', 'Circlegon', 2 )
-Flower2.HPath.Rotate( -pi/4 );
+Flower2.LoadHolePath( 'IndexedCurve', 'Polygon', 4 )
 Flower2.HPath.FitBox( [0.49, 0.49]' )
-Flower2.HPath.Translate( [0,0.75]' )
+Flower2.HPath.Translate( [0,0.5]' )
 Flower2.HPath.Rotate( -pi/2 );
 Flower2.HPath.PlotHole()
 
@@ -65,7 +64,7 @@ Flower2.SetupHole( true )
 % update all relevant parameter with each change of ratios
 Flower2.AutoUpdate = true;
 
-Flower2.Set_Wheel1BezRatio( 9, 8 );
+Flower2.Set_Wheel1BezRatio( 6, 5 );
 
 Flower2.SetColor( {Cpurple_cl, Cpurple_cl},...
  'CumDist', 3 );
@@ -76,8 +75,8 @@ Flower2.PlotFleurette()
 
 %%
 
-Boq = BezBouquet( Flower2 );
-Boq.AddFleurette( Flower1, [] );
+Boq = BezBouquet( Flower1 );
+Boq.AddFleurette( Flower2, [] );
 Boq.PlotBouquet();
 
 Boq.MakeVideo( 'test' )
