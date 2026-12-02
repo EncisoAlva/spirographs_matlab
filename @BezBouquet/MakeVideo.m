@@ -61,6 +61,7 @@ for i = 1:obj.nCurves
   CenterRadii(i) = obj.Curve{i}.Wheel1Radius;
 end
 nTimePts = ceil((obj.VideoTotalTime-obj.VideoAfterTime)*obj.VideoFPS);
+nWheels  = sum(obj.UseWheel);
 
 %%
 % PATCH
@@ -230,11 +231,6 @@ v.Quality = 100;
 open(v)
 
 % main loop
-idxx = cell(1,obj.nCurves);
-for i = 1:obj.nCurves
-  idxx{i} = 1:nPts(i);
-end
-
 WB = waitbar(0,strcat('Generating video (',VidName_use,'.mp4)...'), ...
   'Name','Spirograph over Bezier curves by Enciso-Alva (2025)');
 for tt = 0:nTimePts
@@ -265,7 +261,7 @@ for tt = 0:nTimePts
   %
   % curves
   for i = 1:obj.nCurves
-    CurrPts = idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS);
+    CurrPts = find( TimeFromCurve{i} <= tt/obj.VideoFPS );
     if isempty(CurrPts)
       continue
     end
@@ -284,7 +280,7 @@ for tt = 0:nTimePts
   % for the wheels, if needed
   for i = 1:obj.nCurves
     if obj.UseWheel(i)
-      CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
+      CurrPt = min( find(TimeFromCurve{i}<=tt/obj.VideoFPS, 1, 'last' ), nPts(i));
       % locate center of wheels
       RefWheelCtr = obj.Curve{i}.WhCtrPos(:,CurrPt);
       RefAngle    = obj.Curve{i}.MarkerAngle(CurrPt);
@@ -294,18 +290,21 @@ for tt = 0:nTimePts
       %
       switch obj.Curve{i}.Method
         case 'Default'
-          fill(RefWheelCtr(1)+circ1{i}(1,:)*CenterRadii(i),RefWheelCtr(2)+circ1{i}(2,:)*CenterRadii(i), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
+          fill(RefWheelCtr(1)+circ1{i}(1,:)*CenterRadii(i),RefWheelCtr(2)+circ1{i}(2,:)*CenterRadii(i), ...
+            'cyan', 'EdgeColor', 'none','FaceAlpha',0.15/nWheels); 
         case 'Hole'
           th = RefAngle;
           rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ1{i} * CenterRadii(i);
-          fill(RefWheelCtr(1)+rolled_circ(1,:),RefWheelCtr(2)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
+          fill(RefWheelCtr(1)+rolled_circ(1,:),RefWheelCtr(2)+rolled_circ(2,:), ...
+            'cyan', 'EdgeColor', 'none','FaceAlpha',0.15/nWheels); 
           %
           rolled_hole = [cos(th), -sin(th); sin(th), cos(th)] * obj.Curve{i}.DecorativeHole*CenterRadii(i);
           plot(RefWheelCtr(1)+rolled_hole(1,:), RefWheelCtr(2)+rolled_hole(2,:), 'Color',[0,0,0,0.5])
         case 'Ring2'
           th = RefAngle;
           rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ1{i} * CenterRadii(i);
-          fill(RefWheelCtr(1)+rolled_circ(1,:),RefWheelCtr(2)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
+          fill(RefWheelCtr(1)+rolled_circ(1,:),RefWheelCtr(2)+rolled_circ(2,:), ...
+            'cyan', 'EdgeColor', 'none','FaceAlpha',0.15/nWheels);
       end
       %
       % these are drawn to emphasize that the rolling wheels are rolling
@@ -322,7 +321,8 @@ for tt = 0:nTimePts
           rolled1_circ2 = [cos(th2), -sin(th2); sin(th2), cos(th2)]*(circ2{i} + ...
             [obj.Curve{i}.Wheel1Radius_Inner-obj.Curve{i}.Wheel2Radius; 0]);
           rolled2_circ2 = [cos(th), -sin(th); sin(th), cos(th)] * ( rolled1_circ2 + [obj.Curve{i}.CtrHoleDist; 0]); 
-          fill(RefWheelCtr(1)+rolled2_circ2(1,:),RefWheelCtr(2)+rolled2_circ2(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
+          fill(RefWheelCtr(1)+rolled2_circ2(1,:),RefWheelCtr(2)+rolled2_circ2(2,:), ...
+            'cyan', 'EdgeColor', 'none','FaceAlpha',0.15/nWheels);
           %
           for w = 1:2:size(aux_angles,2)
             th3 = obj.Curve{i}.MarkerAngleW1Inn(CurrPt)/(obj.Curve{i}.Wheel2Radius/obj.Curve{i}.Wheel1Radius_Inner);
@@ -339,7 +339,7 @@ for tt = 0:nTimePts
   %
   % marker points, for visibility
   for i = 1:obj.nCurves
-    CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
+    CurrPt = min( find(TimeFromCurve{i}<=tt/obj.VideoFPS, 1, 'last' ), nPts(i));
     if obj.Curve{i}.Multicolor
       scatter(obj.Curve{i}.MarkerPos(1,CurrPt),obj.Curve{i}.MarkerPos(2,CurrPt),20,obj.Curve{i}.ColorFunc(:,CurrPt)','filled')
     else 
@@ -350,7 +350,7 @@ for tt = 0:nTimePts
   % extra white point for ring2 method
   for i = 1:obj.nCurves
     if obj.UseWheel(i)
-      CurrPt = min( max(idxx{i}(TimeFromCurve{i}<=tt/obj.VideoFPS)), nPts(i));
+      CurrPt = min( find(TimeFromCurve{i}<=tt/obj.VideoFPS, 1, 'last' ), nPts(i));
       RefWheelCtr = obj.Curve{i}.WhCtrPos(:,CurrPt);
       RefAngle    = obj.Curve{i}.MarkerAngle(CurrPt);
       switch obj.Curve{i}.Method

@@ -26,7 +26,7 @@ Flower1.BPath.Shift( 2 );
 
 % load path from indexed example
 Flower1.LoadHolePath( 'IndexedCurve', 'Circlegon', 2 )
-Flower1.HPath.FitBox( scale*[0.49, 0.49]' )
+Flower1.HPath.FitBox( scale*[0.99, 0.99]' )
 Flower1.HPath.Translate( [0,0.5]' )
 Flower1.HPath.Rotate( -pi/2 );
 Flower1.HPath.PlotHole()
@@ -51,6 +51,29 @@ Flower_add = Flower1.MakeCopy();
 Boq.AddFleurette( Flower_add, [] );
 
 end
+
+%%
+
+Curve = BezFleurette( 'Default' );
+Curve.LoadRollingPath( 'IndexedCurve', 'Circlegon', 2 )
+
+Curve.BPath.Flip();
+Curve.BPath.Shift( 2 );
+Curve.PlotPath()
+
+Curve.AutoUpdate = true;
+Curve.SetColor( {Cwhite, Cwhite},...
+ 'CumDist', 2 );
+
+Curve.Wheel1MarkerRatio = 1/2;
+
+Curve.Set_Wheel1BezRatio( 6,5 );
+
+Curve.ProcessFleurette()
+
+Curve.PlotFleurette()
+
+Boq.AddFleurette(Curve, [])
 
 %%
 Boq.PlotBouquet();

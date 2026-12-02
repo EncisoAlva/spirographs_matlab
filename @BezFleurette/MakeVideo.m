@@ -52,15 +52,6 @@ else
   AfterTime = 7.5;
 end
 
-% parameters
-nCenters = size(VideoOpts.WhoIsCenter,2);
-if size(VideoOpts.WheelRadii,2) < max(VideoOpts.WhoIsCenter)
-  WhoIsCenter_mod = mod(VideoOpts.WhoIsCenter-1, size(VideoOpts.WheelRadii,2)) + 1;
-  CenterRadii = VideoOpts.WheelRadii(WhoIsCenter_mod);
-else
-  CenterRadii = VideoOpts.WheelRadii(VideoOpts.WhoIsCenter);
-end
-
 %%
 % handle optional arguments
 if ~isfield(VideoOpts, 'LineWidth')
@@ -144,11 +135,8 @@ fps     = 30;
 MaxTime = ceil(TimeFromCurve(end)*fps)/fps;
 nTimes  = MaxTime*fps;
 
-% help
-idxx = 1:nPts;
-
 % rolling wheel, as a polygon
-aang = 0:(2*pi/ ceil( 2*pi/(obj.Tol/max(CenterRadii)) )):(2*pi);
+aang = 0:(2*pi/ ceil( 2*pi/(obj.Tol/Curve.Wheel1Radius) )):(2*pi);
 aux_angles = 0:(pi/6):(2*pi);
 switch obj.Method
   case 'Default'
@@ -176,7 +164,7 @@ switch VideoOpts.Orientation
   case 'in'
     ExtraBorder = 0;
   case 'out'
-    ExtraBorder = 2*max(CenterRadii);
+    ExtraBorder = 2*Curve.Wheel1Radius;
 end
 %
 x0 = min(obj.DecorativeBez(1,:));
@@ -241,7 +229,7 @@ for i = 0:nTimes
     break
   end
   %
-  CurrPts = idxx(TimeFromCurve<=i/fps);
+  CurrPts = find(TimeFromCurve<=i/fps);
   if ~isempty(CurrPts) % if no points will be added. skip drawing loop
   %
   % keep the base elements
@@ -266,69 +254,66 @@ for i = 0:nTimes
       'Color',obj.ColorVector{1},'LineWidth',VideoOpts.LineWidth)
   end
   %
-  jj = min( [max(CurrPts), nPts]);
+  LastPt = min( [max(CurrPts), nPts]);
   %
   % locate center of wheels
-  RefWheelCtr = obj.WhCtrPos(:,jj);
-  RefAngle    = obj.MarkerAngle(jj);
+  RefWheelCtr = obj.WhCtrPos(:,LastPt);
+  RefAngle    = obj.MarkerAngle(LastPt);
   %
   % the white dot is unnecessarily challenging
-  RefBez = obj.BezierPos(:,jj);
+  RefBez = obj.BezierPos(:,LastPt);
   %
-  for q = 1:nCenters
-    switch obj.Method
-      case 'Default'
-        fill(RefWheelCtr(1,q)+circ(1,:)*VideoOpts.WheelRadii(q),RefWheelCtr(2,q)+circ(2,:)*VideoOpts.WheelRadii(q), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
-      case 'Hole'
-        th = RefAngle(q);
-        rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ * VideoOpts.WheelRadii(q);
-        fill(RefWheelCtr(1,q)+rolled_circ(1,:),RefWheelCtr(2,q)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
-        %
-        rolled_hole = [cos(th), -sin(th); sin(th), cos(th)] * obj.DecorativeHole*VideoOpts.WheelRadii(q);
-        plot(RefWheelCtr(1,q)+rolled_hole(1,:), RefWheelCtr(2,q)+rolled_hole(2,:), 'Color',[0,0,0,0.5])
-      case 'Ring2'
-        th = RefAngle(q);
-        rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ * VideoOpts.WheelRadii(q);
-        fill(RefWheelCtr(1,q)+rolled_circ(1,:),RefWheelCtr(2,q)+rolled_circ(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
-    end
-    for w = 1:size(aux_angles,2)
-      plot(RefWheelCtr(1,q)+[0,cos(aux_angles(w)+RefAngle(q))*CenterRadii(q)],...
-           RefWheelCtr(2,q)+[0,sin(aux_angles(w)+RefAngle(q))*CenterRadii(q)],...
-        'Color',[0,0,0,0.5])
-    end
-    % scond whel, specific to the Ring2 method
-    switch obj.Method
-      case 'Ring2'
-        th2 = obj.MarkerAngleW1Inn(jj);
-        rolled1_circ2 = [cos(th2), -sin(th2); sin(th2), cos(th2)]*(circ2 + [obj.Wheel1Radius_Inner-obj.Wheel2Radius; 0]);
-        rolled2_circ2 = [cos(th), -sin(th); sin(th), cos(th)] * ( rolled1_circ2 + [obj.CtrHoleDist; 0]); 
-        fill(RefWheelCtr(1,q)+rolled2_circ2(1,:),RefWheelCtr(2,q)+rolled2_circ2(2,:), 'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
-        %
-        for w = 1:2:size(aux_angles,2)
-          %aux_pts = [0,cos(aux_angles(w)); 0,sin(aux_angles(w))] * obj.Wheel2Radius;
-          th3 = obj.MarkerAngleW1Inn(jj)/(obj.Wheel2Radius/obj.Wheel1Radius_Inner);
-          aux_pts = [0,cos(aux_angles(w)-th3); 0,sin(aux_angles(w)-th3)] * obj.Wheel2Radius;
-          rolld1_aux_pts = [cos(th2), -sin(th2); sin(th2), cos(th2)] * (aux_pts + [obj.Wheel1Radius_Inner-obj.Wheel2Radius; 0]);
-          rolld2_aux_pts = [cos(th), -sin(th); sin(th), cos(th)] * ( rolld1_aux_pts + [obj.CtrHoleDist; 0]); 
-          plot(RefWheelCtr(1,q)+rolld2_aux_pts(1,:), RefWheelCtr(2,q)+rolld2_aux_pts(2,:), 'Color',[0,0,0,0.5])
-        end
-    end
+  switch obj.Method
+    case 'Default'
+      fill(RefWheelCtr(1)+circ(1,:)*Curve.Wheel1Radius,RefWheelCtr(2)+circ(2,:)*Curve.Wheel1Radius,...
+        'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
+    case 'Hole'
+      th = RefAngle;
+      rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ * Curve.Wheel1Radius;
+      fill(RefWheelCtr(1)+rolled_circ(1,:),RefWheelCtr(2)+rolled_circ(2,:),...
+        'cyan', 'EdgeColor', 'none','FaceAlpha',0.15); 
+      %
+      rolled_hole = [cos(th), -sin(th); sin(th), cos(th)] * obj.DecorativeHole*Curve.Wheel1Radius;
+      plot(RefWheelCtr(1)+rolled_hole(1,:), RefWheelCtr(2)+rolled_hole(2,:), 'Color',[0,0,0,0.5])
+    case 'Ring2'
+      th = RefAngle;
+      rolled_circ = [cos(th), -sin(th); sin(th), cos(th)] * circ * Curve.Wheel1Radius;
+      fill(RefWheelCtr(1)+rolled_circ(1,:),RefWheelCtr(2)+rolled_circ(2,:), ...
+        'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
+  end
+  for w = 1:size(aux_angles,2)
+    plot(RefWheelCtr(1)+[0,cos(aux_angles(w)+RefAngle)*Curve.Wheel1Radius],...
+         RefWheelCtr(2)+[0,sin(aux_angles(w)+RefAngle)*Curve.Wheel1Radius],...
+     'Color',[0,0,0,0.5])
+  end
+  % scond whel, specific to the Ring2 method
+  switch obj.Method
+    case 'Ring2'
+      th2 = obj.MarkerAngleW1Inn(LastPt);
+      rolled1_circ2 = [cos(th2), -sin(th2); sin(th2), cos(th2)]*(circ2 + [obj.Wheel1Radius_Inner-obj.Wheel2Radius; 0]);
+      rolled2_circ2 = [cos(th), -sin(th); sin(th), cos(th)] * ( rolled1_circ2 + [obj.CtrHoleDist; 0]); 
+      fill(RefWheelCtr(1)+rolled2_circ2(1,:),RefWheelCtr(2)+rolled2_circ2(2,:), ...
+        'cyan', 'EdgeColor', 'none','FaceAlpha',0.15);
+      %
+      for w = 1:2:size(aux_angles,2)
+        %aux_pts = [0,cos(aux_angles(w)); 0,sin(aux_angles(w))] * obj.Wheel2Radius;
+        th3 = obj.MarkerAngleW1Inn(LastPt)/(obj.Wheel2Radius/obj.Wheel1Radius_Inner);
+        aux_pts = [0,cos(aux_angles(w)-th3); 0,sin(aux_angles(w)-th3)] * obj.Wheel2Radius;
+        rolld1_aux_pts = [cos(th2), -sin(th2); sin(th2), cos(th2)] * (aux_pts + [obj.Wheel1Radius_Inner-obj.Wheel2Radius; 0]);
+        rolld2_aux_pts = [cos(th), -sin(th); sin(th), cos(th)] * ( rolld1_aux_pts + [obj.CtrHoleDist; 0]); 
+        plot(RefWheelCtr(1)+rolld2_aux_pts(1,:), RefWheelCtr(2)+rolld2_aux_pts(2,:), 'Color',[0,0,0,0.5])
+      end
   end
   if obj.Multicolor
-    scatter(obj.MarkerPos(1,jj),obj.MarkerPos(2,jj),20,obj.ColorFunc(:,jj)','filled')
+    scatter(obj.MarkerPos(1,LastPt),obj.MarkerPos(2,LastPt),20,obj.ColorFunc(:,LastPt)','filled')
   else 
-    scatter(obj.MarkerPos(1,jj),obj.MarkerPos(2,jj),20,obj.ColorVector{1},'filled')
+    scatter(obj.MarkerPos(1,LastPt),obj.MarkerPos(2,LastPt),20,obj.ColorVector{1},'filled')
   end
   scatter(RefBez(1),RefBez(2),10,'white','filled')
   switch obj.Method
     case 'Ring2'
-      %scatter(RefBez(1),RefBez(2),10,'white','filled')
-      % RefPt2 = [cos(th), -sin(th); sin(th), cos(th)] *( ...
-      %   [cos(obj.MarkerAngleW1Inn(jj)), sin(obj.MarkerAngleW1Inn(jj))] * obj.Wheel1Radius_Inner ...
-      %   + [obj.CtrHoleDist; 0] ...
-      %   ) + RefWheelCtr;
       RefPt2 = [cos(th), -sin(th); sin(th), cos(th)] *( ...
-        [cos(obj.MarkerAngleW1Inn(jj)); sin(obj.MarkerAngleW1Inn(jj))] * obj.Wheel1Radius_Inner ...
+        [cos(obj.MarkerAngleW1Inn(LastPt)); sin(obj.MarkerAngleW1Inn(LastPt))] * obj.Wheel1Radius_Inner ...
         + [obj.CtrHoleDist; 0] ...
         ) + RefWheelCtr;
       scatter(RefPt2(1),RefPt2(2),10,'white','filled')
