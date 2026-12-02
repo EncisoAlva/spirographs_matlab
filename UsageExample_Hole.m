@@ -111,11 +111,11 @@ Curve.PlotFleurette()
 %%
 % fast change
 
-Curve.Set_Wheel1BezRatio( 5, 4 );
+Curve.Set_Wheel1BezRatio( 11, 10 );
 
 Curve.ProcessFleurette()
 
-%Curve.ColorCycles = 5;
+%Curve.ColorCycles = 11*3;
 Curve.PlotFleurette()
 
 %%
