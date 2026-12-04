@@ -160,6 +160,14 @@ for i = 1:obj.nCurves
   TimeFromCurve{i} = TimeFromCurve{i}*(obj.VideoTotalTime-obj.VideoAfterTime);
 end
 
+% pre-cumpute to save time
+CutoffPt = zeros( obj.nCurves, nTimePts+1 );
+for i = 1:obj.nCurves
+for tt = 0:nTimePts
+  CutoffPt(i, tt+1) = find( TimeFromCurve{i} <= tt/obj.VideoFPS , 1, 'last' );
+end
+end
+
 %%
 
 % make sure that everything fits, and the creen ratio is ok
@@ -261,7 +269,7 @@ for tt = 0:nTimePts
   %
   % curves
   for i = 1:obj.nCurves
-    CurrPts = find( TimeFromCurve{i} <= tt/obj.VideoFPS );
+    CurrPts = 1:CutoffPt(i,tt+1);
     if isempty(CurrPts)
       continue
     end
@@ -280,7 +288,7 @@ for tt = 0:nTimePts
   % for the wheels, if needed
   for i = 1:obj.nCurves
     if obj.UseWheel(i)
-      CurrPt = min( find(TimeFromCurve{i}<=tt/obj.VideoFPS, 1, 'last' ), nPts(i));
+      CurrPt = min( CutoffPt(i,tt+1), nPts(i));
       % locate center of wheels
       RefWheelCtr = obj.Curve{i}.WhCtrPos(:,CurrPt);
       RefAngle    = obj.Curve{i}.MarkerAngle(CurrPt);
@@ -339,7 +347,7 @@ for tt = 0:nTimePts
   %
   % marker points, for visibility
   for i = 1:obj.nCurves
-    CurrPt = min( find(TimeFromCurve{i}<=tt/obj.VideoFPS, 1, 'last' ), nPts(i));
+    CurrPt = min( CutoffPt(i, tt+1), nPts(i));
     if obj.Curve{i}.Multicolor
       scatter(obj.Curve{i}.MarkerPos(1,CurrPt),obj.Curve{i}.MarkerPos(2,CurrPt),20,obj.Curve{i}.ColorFunc(:,CurrPt)','filled')
     else 
@@ -350,7 +358,7 @@ for tt = 0:nTimePts
   % extra white point for ring2 method
   for i = 1:obj.nCurves
     if obj.UseWheel(i)
-      CurrPt = min( find(TimeFromCurve{i}<=tt/obj.VideoFPS, 1, 'last' ), nPts(i));
+      CurrPt = min( CutoffPt(i, tt+1), nPts(i));
       RefWheelCtr = obj.Curve{i}.WhCtrPos(:,CurrPt);
       RefAngle    = obj.Curve{i}.MarkerAngle(CurrPt);
       switch obj.Curve{i}.Method
