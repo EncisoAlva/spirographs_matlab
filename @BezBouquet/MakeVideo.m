@@ -138,7 +138,7 @@ for i = 1:obj.nCurves
     case 'Marker'
       TimeFromCurve{i} = [0, cumsum(vecnorm(diff(obj.Curve{i}.MarkerPos,1,2),2,1))];
       TimeFromCurve{i} = TimeFromCurve{i} / TimeFromCurve{i}(end);
-    case 'Average'
+    case 'Avg_Wheel1Bezier'
     TimeFromCurve_pre = zeros(2,nPts(i));
     TimeFromCurve_pre(1,:) = [0, cumsum( vecnorm( diff(obj.Curve{i}.BezierPos,1,2), 2, 1 ) )];
     TimeFromCurve_pre(2,:) = [0, cumsum( vecnorm( diff(obj.Curve{i}.WhCtrPos, 1,2), 2, 1 ) )];
@@ -386,17 +386,6 @@ for dummyvar = 1:1
   clf(f2)
   copyobj(f1.Children,f2)
   set(0,"CurrentFigure",f2)
-  %
-  % base elements
-  for i = 1:obj.nCurves
-    if obj.UseBez(i)
-      if obj.FillBezier
-        fill(obj.Curve{i}.DecorativeBez(1,:),obj.Curve{i}.DecorativeBez(2,:), obj.Curve{i}.FillBezierColor, 'EdgeColor', 'none')
-      else 
-        plot(obj.Curve{i}.DecorativeBez(1,:),obj.Curve{i}.DecorativeBez(2,:),'Color',[.4 .4 .4],'LineWidth',2)
-      end
-    end
-  end
   %
   % curves
   for i = 1:obj.nCurves
