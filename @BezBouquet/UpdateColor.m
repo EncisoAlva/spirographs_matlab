@@ -1,7 +1,7 @@
 function UpdateColor( obj, IDX, ColorVector, varargin )
 
 % in case of a wrong index, do nothing
-if IDX < 1 || IDX > obj.nCurves
+if IDX < 0 || IDX > obj.nCurves
   return
 end
 

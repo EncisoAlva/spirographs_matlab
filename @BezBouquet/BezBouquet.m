@@ -6,6 +6,10 @@ classdef BezBouquet < matlab.mixin.Copyable
     UseBez
     UseWheel
     %
+    UsingTemplate
+    TmpFlr
+    TemplateName
+    %
     DebugFig
     %
     Tol
@@ -38,17 +42,39 @@ classdef BezBouquet < matlab.mixin.Copyable
         obj.Curve    = { };
         obj.UseBez   = [];
         obj.UseWheel = [];
+        obj.UsingTemplate = false;
         %
         obj.Tol = 0.005;
       else
         if isscalar(varargin)
-          % exactly one curve is given and nothing more
-          obj.nCurves  = 1;
-          obj.Curve    = { varargin{1} };
-          obj.UseBez   = true;
-          obj.UseWheel = true;
-          %
-          obj.Tol = varargin{1}.Tol;
+          inputt = varargin{1};
+          switch class(inputt)
+            case 'string'
+              % template
+              obj.nCurves  = 0;
+              obj.Curve    = { };
+              obj.UseBez   = [];
+              obj.UseWheel = [];
+              obj.UsingTemplate = false;
+              %
+              obj.Tol = 0.005;
+              %
+              obj.UsingTemplate = true;
+              obj.TemplateName  = inputt;
+              switch obj.TemplateName
+                case 'MultipleHoles'
+                  obj.TmpFlr = BezFleurette( 'Hole' );
+              end
+            case 'BezFleurette'
+              % exactly one curve is given and nothing more
+              obj.nCurves  = 1;
+              obj.Curve    = { inputt };
+              obj.UseBez   = true;
+              obj.UseWheel = true;
+              obj.UsingTemplate = false;
+              %
+              obj.Tol = varargin{1}.Tol;
+          end
         else
           % loop over named parameters
           % to be coded
@@ -84,10 +110,14 @@ classdef BezBouquet < matlab.mixin.Copyable
     %%%  METHODS ; OUTPUT = NO   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     AddFleurette( obj, Curve, ExtraOpts )
     MergeBouquet( obj, obj_other )
+    AddUsingTemplate( obj )
+    %
     %ProcessBouquet( obj )
     MakeVideo( obj, VidName, varargin )
     %
     Swap( obj, Permutation )
+    Pop( obj )
+    PopAll( obj )
     %
     UpdateVideoParameters( obj, VideoOpts )
     UpdateColor( obj, IDX, ColorVector, varargin )

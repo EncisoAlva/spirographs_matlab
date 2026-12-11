@@ -17,53 +17,57 @@ Ccyan      = [  0, 255, 255]/255;
 Cpink      = [255, 192, 203]/255;
 Cpink_neon = [255,  16, 240]/255;
 
-Boq = BezBouquet( );
+%%
+
+Boq = BezBouquet( 'MultipleHoles' );
+
+Boq.TmpFlr.LoadRollingPath( 'IndexedCurve', 'Circlegon', 2 )
+
+Boq.TmpFlr.BPath.Flip();
+Boq.TmpFlr.BPath.Shift( 2 );
+%Boq.TmpFlr.PlotPath()
+
+Boq.TmpFlr.BPath = Boq.TmpFlr.OG_BPath;
+Boq.TmpFlr.BPath.Flip();
+Boq.TmpFlr.BPath = Boq.TmpFlr.BPath.RemoveAllCorners( Boq.TmpFlr.OG_BPath.CornerRoundingRadius );
+Boq.TmpFlr.BPath.Flip();
+Boq.TmpFlr.OG_BPath = Boq.TmpFlr.BPath;
+%Boq.TmpFlr.PlotPath()
+
+% update all relevant parameter with each change of ratios
+Boq.TmpFlr.AutoUpdate = true;
+
+Boq.TmpFlr.SetColor( {Ccyan, Ccyan},...
+ 'CumDist', 3 );
 
 %%
 for scale = [4, 3, 2, 1]/4
 
-Flower1 = BezFleurette( 'Hole' );
-Flower1.LoadRollingPath( 'IndexedCurve', 'Circlegon', 2 )
-
-Flower1.BPath.Flip();
-Flower1.BPath.Shift( 2 );
-%Flower1.PlotPath()
-
-Flower1.BPath = Flower1.OG_BPath;
-Flower1.BPath.Flip();
-Flower1.BPath = Flower1.BPath.RemoveAllCorners( Flower1.OG_BPath.CornerRoundingRadius );
-Flower1.BPath.Flip();
-Flower1.OG_BPath = Flower1.BPath;
-%Flower1.PlotPath()
-
 % load path from indexed example
-Flower1.LoadHolePath( 'IndexedCurve', 'Polygon', 4 )
-Flower1.HPath.Rotate( -pi/4 );
-Flower1.HPath.FitBox( scale*[0.99, 0.99]' )
-Flower1.HPath.Translate( [0,.99-0.5*scale]' )
-Flower1.HPath.Rotate( -pi/2 );
-Flower1.HPath.PlotHole()
+Boq.TmpFlr.LoadHolePath( 'IndexedCurve', 'Polygon', 4 )
+Boq.TmpFlr.HPath.Rotate( -pi/4 );
+Boq.TmpFlr.HPath.FitBox( scale*[0.99, 0.99]' )
+Boq.TmpFlr.HPath.Translate( [0,.99-0.5*scale]' )
+Boq.TmpFlr.HPath.Rotate( -pi/2 );
+Boq.TmpFlr.HPath.PlotHole()
 
-%Flower1.DEV_SetupHole_concave( true )
-Flower1.SetupHole( true )
+%Boq.TmpFlr.DEV_SetupHole_concave( true )
+Boq.TmpFlr.SetupHole( true )
 
-% update all relevant parameter with each change of ratios
-Flower1.AutoUpdate = true;
+Boq.TmpFlr.Set_Wheel1BezRatio( 4, 3 );
 
-Flower1.Set_Wheel1BezRatio( 4, 3 );
+Boq.TmpFlr.ProcessFleurette()
 
-Flower1.SetColor( {Ccyan, Ccyan},...
- 'CumDist', 3 );
+Boq.TmpFlr.PlotFleurette()
 
-Flower1.ProcessFleurette()
-
-Flower1.PlotFleurette()
-
-Flower_add = Flower1.MakeCopy();
-
-Boq.AddFleurette( Flower_add, [] );
+Boq.AddUsingTemplate()
 
 end
+
+%%
+
+Boq.TmpFlr.SetColor( {Ccyan, Ccyan},...
+ 'CumDist', 3 );
 
 %%
 

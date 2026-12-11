@@ -12,11 +12,10 @@ Cpurple_cl = [192,   0, 192]/255;
 Cblue_fcy  = [ 36, 122, 253]/255;
 Cflower_y  = [255, 229,  90]/255;
 
-Boq = BezBouquet( );
+Boq = BezBouquet( 'MultipleHoles' );
 
 %%
 
-Flower1 = BezFleurette( 'Hole' );
 Flower1.LoadRollingPath( 'IndexedCurve', 'Circlegon', 2 )
 
 Flower1.BPath.Flip();
