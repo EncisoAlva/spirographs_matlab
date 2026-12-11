@@ -1,5 +1,5 @@
 function SetColor( obj, ColorVector, varargin )
-  
+
   if ~iscell(ColorVector)
     % single color
     obj.ColorVector = { ColorVector };

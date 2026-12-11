@@ -49,9 +49,9 @@ for scale = [4, 3, 2, 1]/4
 
 % load path from indexed example
 Boq.TmpFlr.LoadHolePath( 'IndexedCurve', 'Polygon', 4 )
-Boq.TmpFlr.HPath.Rotate( -pi/4 );
+%Boq.TmpFlr.HPath.Rotate( -pi/4 );
 Boq.TmpFlr.HPath.FitBox( scale*[0.99, 0.99]' )
-Boq.TmpFlr.HPath.Translate( [0,.99-0.5*scale]' )
+Boq.TmpFlr.HPath.Translate( [0,.74-0.5*scale]' )
 Boq.TmpFlr.HPath.Rotate( -pi/2 );
 if ShowMidsteps
   Boq.TmpFlr.HPath.PlotHole()
@@ -74,37 +74,19 @@ end
 
 %%
 
-Boq.UpdateColor( 0, {Ccyan, Ccyan},...
- 'CumDist', 3 );
+% quick changes
 
-%%
+Boq.UpdateColor( 0, {Cgreen_cl, Cgreen_cl},'CumDist', 3 );
 
-Curve = BezFleurette( 'Default' );
-Curve.LoadRollingPath( 'IndexedCurve', 'Circlegon', 2 )
+Boq.UpdateWheel1BezRatio( 5, 3 );
 
-Curve.BPath.Flip();
-Curve.BPath.Shift( 2 );
-Curve.PlotPath()
-
-Curve.AutoUpdate = true;
-Curve.SetColor( {Ccyan, Ccyan},...
- 'CumDist', 2 );
-
-Curve.Wheel1MarkerRatio = 1;
-
-Curve.Set_Wheel1BezRatio( 4, 3 );
-
-Curve.ProcessFleurette()
-
-Curve.PlotFleurette()
-
-Boq.AddFleurette(Curve, [])
-
-%%
-Boq.UseBez(1) = 1;
-
-%%
 Boq.PlotBouquet();
+
+% deleta everything, if needed
+%Boq.PopAll()
+
+
+%%
 
 %Boq.TimeRefCurve = 'Avg_Wheel1Bezier';
 

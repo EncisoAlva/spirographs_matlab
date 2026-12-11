@@ -6,6 +6,13 @@ if IDX < 0 || IDX > obj.nCurves
 end
 
 % parse to a function, for manteinance
-obj.Curve{IDX}.SetColor( ColorVector, varargin );
+if IDX == 0
+  % IDX=0 means change ALL curves
+  for q = 1:obj.nCurves
+    obj.Curve{q}.SetColor( ColorVector, varargin{:} );
+  end
+else
+  obj.Curve{IDX}.SetColor( ColorVector, varargin{:} );
+end
 
 end

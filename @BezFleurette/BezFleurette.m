@@ -100,6 +100,7 @@ classdef BezFleurette < matlab.mixin.Copyable
     PlotPath( obj )
     %%%  METHODS ; OUTPUT = YES  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     obj_copy = MakeCopy( obj )
+    VisualProfile( obj )
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
   end
   methods (Static)

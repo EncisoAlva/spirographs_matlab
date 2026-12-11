@@ -22,10 +22,16 @@ if size(idx, 2) < 2
 end
 
 % permutations per se
-cacheCurve = obj.Curve{ idx(1) }.MakeCopy();
+cacheCurve    = obj.Curve{ idx(1) }.MakeCopy();
+cacheUseBez   = obj.useBez( idx(1) );
+cacheUseWheel = obj.UseWheel( idx(1) );
 for i = 2:nSwaps
-  obj.Curve{ idx(i-1) } = obj.Curve{ idx(i) }.MakeCopy();
+  obj.Curve{    idx(i-1) } = obj.Curve{    idx(i) }.MakeCopy();
+  obj.useBez(   idx(i-1) ) = obj.useBez(   idx(i) );
+  obj.UseWheel( idx(i-1) ) = obj.UseWheel( idx(i) );
 end
-obj.Curve{ idx(end) } = cacheCurve.MakeCopy();
+obj.Curve{    idx(end) } = cacheCurve.MakeCopy();
+obj.useBez(   idx(end) ) = cacheUseBez;
+obj.UseWheel( idx(end) ) = cacheUseWheel;
 
 end

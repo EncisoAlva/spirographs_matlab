@@ -49,7 +49,7 @@ classdef BezBouquet < matlab.mixin.Copyable
         if isscalar(varargin)
           inputt = varargin{1};
           switch class(inputt)
-            case 'string'
+            case 'char'
               % template
               obj.nCurves  = 0;
               obj.Curve    = { };
@@ -116,11 +116,13 @@ classdef BezBouquet < matlab.mixin.Copyable
     MakeVideo( obj, VidName, varargin )
     %
     Swap( obj, Permutation )
-    Pop( obj )
+    Pop( obj, IDX )
     PopAll( obj )
     %
     UpdateVideoParameters( obj, VideoOpts )
     UpdateColor( obj, IDX, ColorVector, varargin )
+    %
+    UpdateWheel1BezRatio( obj, A, B );
     %
     PlotBouquet( obj )
     %%%  METHODS ; OUTPUT = YES  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
