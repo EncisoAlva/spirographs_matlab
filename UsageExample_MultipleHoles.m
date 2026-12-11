@@ -90,9 +90,9 @@ Boq.AddFleurette(Curve, [])
 
 % quick changes
 
-Boq.UpdateColor( 0, {Cgreen_cl, Cgreen_cl},'CumDist', 3 );
+Boq.UpdateColor( 0, {Cpurple_cl, Cmarigold},'CumDist', 8 );
 
-Boq.UpdateWheel1BezRatio( 5, 3 );
+Boq.UpdateWheel1BezRatio( 6, 5 );
 
 Boq.PlotBouquet();
 
