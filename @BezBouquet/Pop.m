@@ -1,4 +1,11 @@
-function Pop( obj, IDX )
+function Pop( obj, varargin )
+
+% if no index is provided, pop the last curve added
+if isempty(varargin)
+  IDX = obj.nCurves;
+else
+  IDX = varargin{1};
+end
 
 % if the index is out of range, do nothing
 if IDX < 0 || IDX >obj.nCurves

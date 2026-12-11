@@ -74,6 +74,20 @@ end
 
 %%
 
+Curve = Boq.TmpFlr.MakeCopy();
+Curve.Method = 'Default';
+Curve.Wheel1MarkerRatio = .74;
+
+Curve.Set_Wheel1BezRatio( Curve.Wheel1BezRatio_num, Curve.Wheel1BezRatio_den )
+
+Curve.ProcessFleurette()
+
+Curve.PlotFleurette()
+
+Boq.AddFleurette(Curve, [])
+
+%%
+
 % quick changes
 
 Boq.UpdateColor( 0, {Cgreen_cl, Cgreen_cl},'CumDist', 3 );

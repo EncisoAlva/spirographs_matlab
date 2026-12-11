@@ -10,4 +10,9 @@ for i = 1:obj.nCurves
   obj.Curve{i}.ProcessFleurette();
 end
 
+if obj.UsingTemplate
+  obj.TmpFlr.Set_Wheel1BezRatio( A, B );
+  obj.TmpFlr.ProcessFleurette();
+end
+
 end

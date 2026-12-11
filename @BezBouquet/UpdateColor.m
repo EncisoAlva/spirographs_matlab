@@ -15,4 +15,8 @@ else
   obj.Curve{IDX}.SetColor( ColorVector, varargin{:} );
 end
 
+if IDX == 0 && obj.UsingTemplate
+  obj.TmpFlr.SetColor( ColorVector, varargin{:} );
+end
+
 end
