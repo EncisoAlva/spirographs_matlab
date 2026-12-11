@@ -1,4 +1,4 @@
-function UpdateParameters( obj, VideoOpts, varargin )
+function UpdateVideoParameters( obj, VideoOpts, varargin )
 
 if isfield(VideoOpts, 'AddDateTimeIndex')
   obj.AddDateTimeIndex = VideoOpts.AddDateTimeIndex;

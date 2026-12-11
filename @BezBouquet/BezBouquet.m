@@ -70,7 +70,6 @@ classdef BezBouquet < matlab.mixin.Copyable
       %obj.TimeRefCurve = 'Wheel';
       %obj.TimeRefCurve = 'Marker';
       %obj.TimeRefCurve = 'Avg_MarkerBezier';
-      
       %
       obj.VideoTotalTime  = 30;
       obj.VideoAfterTime  =  7.5;
@@ -87,7 +86,11 @@ classdef BezBouquet < matlab.mixin.Copyable
     MergeBouquet( obj, obj_other )
     %ProcessBouquet( obj )
     MakeVideo( obj, VidName, varargin )
-    UpdateParameters( obj, VideoOpts )
+    %
+    Swap( obj, Permutation )
+    %
+    UpdateVideoParameters( obj, VideoOpts )
+    UpdateColor( obj, IDX, ColorVector, varargin )
     %
     PlotBouquet( obj )
     %%%  METHODS ; OUTPUT = YES  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
