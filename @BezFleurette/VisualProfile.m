@@ -1,7 +1,7 @@
 function VisualProfile( obj )
 
 % number of points per dimension
-nPts = 200;
+nPts = 250;
 
 % range of the points
 minX = min( obj.MarkerPos(1,:) );
@@ -9,7 +9,7 @@ maxX = max( obj.MarkerPos(1,:) );
 minY = min( obj.MarkerPos(2,:) );
 maxY = max( obj.MarkerPos(2,:) );
 
-dist0 = .20 * max( maxX-minX, maxY-minY );
+dist0 = .80 * max( maxX-minX, maxY-minY );
 minX = minX - dist0/2;
 maxX = maxX + dist0/2;
 minY = minY - dist0/2;
@@ -44,12 +44,13 @@ for i = 1:nPts
 end
 
 figure()
-plot(Dist, [0,diff(Area)])
+plot(Dist(2:end), diff(Area))
+xlabel('Distance to curve')
+ylabel('Diff of Area encompassed')
 
 figure()
 plot(Dist, Area)
 xlabel('Distance to curve')
 ylabel('Area encompassed')
-set(gca, 'XDir', 'reverse')
 
 end
