@@ -64,6 +64,24 @@ nTimePts = ceil((obj.VideoTotalTime-obj.VideoAfterTime)*obj.VideoFPS);
 nWheels  = sum(obj.UseWheel);
 
 %%
+% validate groups
+if isempty(obj.Group)
+  % no groups = just one group
+  obj.Group = { 1:obj.nCurves };
+else
+  InGroup = false(1, obj.nCurves);
+  for i = 1:size( obj.Curve, 2 )
+    for j = 1:size( obj.Curve{i}, 2 )
+      InGroup{ obj.Curve{i}{j} } = true;
+    end
+  end
+  if sum(InGroup)>0
+    idxx = 1:obj.nCurves;
+    obj.Group{end+1} = idxx(~InGroup);
+  end
+end
+
+%%
 % PATCH
 for i = 1:obj.nCurves
 nPts = min( [...

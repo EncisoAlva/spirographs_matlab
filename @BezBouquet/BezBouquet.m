@@ -5,6 +5,7 @@ classdef BezBouquet < matlab.mixin.Copyable
     %
     UseBez
     UseWheel
+    Group
     %
     UsingTemplate
     TmpFlr
@@ -106,6 +107,8 @@ classdef BezBouquet < matlab.mixin.Copyable
       obj.FillBezier      = false;
       obj.FillBezierColor = 'black'; % non-empty color
       obj.FillMarkerCurve = false;
+      %
+      obj.Group = {};
     end
     %%%  METHODS ; OUTPUT = NO   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     AddFleurette( obj, Curve, ExtraOpts )
@@ -118,6 +121,7 @@ classdef BezBouquet < matlab.mixin.Copyable
     Swap( obj, Permutation )
     Pop( obj, IDX )
     PopAll( obj )
+    AddGroup( obj, Gp_new )
     %
     UpdateVideoParameters( obj, VideoOpts )
     UpdateColor( obj, IDX, ColorVector, varargin )

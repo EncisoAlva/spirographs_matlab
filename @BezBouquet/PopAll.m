@@ -5,5 +5,6 @@ obj.nCurves  = 0;
 obj.Curve    = { };
 obj.UseBez   = [];
 obj.UseWheel = [];
+obj.Group = {};
 
 end
