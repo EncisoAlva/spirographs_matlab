@@ -1,12 +1,24 @@
-function PlotStarFilling( obj )
+function PlotStarFilling( obj, ExtraOpts_pre )
+
+% copy for modifications
+ExtraOpts = ExtraOpts_pre;
 
 % process colors, due to updates
 %obj.ProcessColors()
 
-% PATCH: these should be parameters
-ExpectedRatio = 16/9;
-nStars = 5000;
-starRadius = 0.001;
+% optional parameters
+if ~isfield(ExtraOpts, 'nStars')
+  ExtraOpts.nStars = 5000;
+end
+if ~isfield( ExtraOpts, 'PicRatio' )
+  ExtraOpts.PicRatio = 16/9;
+end
+if ~isfield( ExtraOpts, 'starRadius' )
+  ExtraOpts.starRadius = 0.001;
+end
+if ~isfield( ExtraOpts, 'DebugFigs' )
+  ExtraOpts.DebugFigs = false;
+end
 
 %%
 % generate points according to the following algorithm:
@@ -22,14 +34,20 @@ Xmax = max(obj.MarkerPos(1,:));
 Ymin = min(obj.MarkerPos(2,:));
 Ymax = max(obj.MarkerPos(2,:));
 
+% parameter
+% 1 / the probability that a point will land inside the curve
+AreaRatio = (Xmax-Xmin)*(Ymax-Ymin) / polyarea( obj.MarkerPos(1,:), obj.MarkerPos(2,:) );
+
 % main loop
 rng(2026)
 WB = waitbar(0,strcat('Generating points...'), ...
   'Name','Spirograph over Bezier curves by Enciso-Alva (2026)');
 %
-coordStar = zeros(2, nStars);
+coordStar = zeros(2, ExtraOpts.nStars);
 currStar = 1;
-while currStar < nStars
+rejectRatio = 1;
+while currStar < ExtraOpts.nStars
+  BatchSize = ceil( AreaRatio * rejectRatio * ( ExtraOpts.nStars - currStar + 1 ) );
   % 
   if getappdata(WB,'canceling')
     disp('Ended by user.')
@@ -37,24 +55,29 @@ while currStar < nStars
     delete(WB)
     break
   end
+  % 
+  % generate points, filter those inside the curve
+  BatchPts = [Xmin; Ymin] + [Xmax - Xmin; Ymax - Ymin] .* rand(2, BatchSize);
+  BatchPts = BatchPts( :, inpolygon( ...
+    BatchPts(1,:), BatchPts(2,:), obj.MarkerPos(1,:), obj.MarkerPos(2,:) ) );
+  BatchSize = size(BatchPts, 2);
   %
-  xp = Xmin + (Xmax - Xmin) * rand(1, 1);
-  yp = Ymin + (Ymax - Ymin) * rand(1, 1);
-  %
-  % if point in curve
-  if inpolygon(xp, yp, obj.MarkerPos(1,:), obj.MarkerPos(2,:))
-    distStar = min( vecnorm( obj.MarkerPos - [xp; yp], 2, 1 ) );
-    probKeep = 1 - distStar/(distStar+starRadius);
-    %
-    % trimming
-    if rand(1, 1) <= probKeep
-      coordStar(:,currStar) = [xp; yp];
-      %
-      % update progressbar
-      waitbar(currStar/nStars,WB);
-      currStar = currStar + 1;
-    end
+  % comb points based on their distance to the curve
+  distStar = zeros( 1, BatchSize );
+  for i = 1:BatchSize
+    distStar(i) = min( vecnorm( obj.MarkerPos - BatchPts(:,i), 2, 1 ) );
   end
+  probKeep    = 1 - distStar ./ (distStar+ExtraOpts.starRadius);
+  BatchPts    = BatchPts( :, rand(1, BatchSize) < probKeep );
+  rejectRatio = BatchSize / size(BatchPts, 2);
+  BatchSize   = size(BatchPts, 2);
+  %
+  % add to the curve, discard points if needed
+  BatchSize = min( BatchSize, ExtraOpts.nStars-currStar+1 );
+  coordStar(:,currStar-1 + (1:BatchSize)) = BatchPts(:, 1:BatchSize);
+  %
+  currStar = currStar + BatchSize;
+  waitbar(min(currStar / ExtraOpts.nStars, 1), WB);
 end
 
 % delete waitbar, if it is still around
@@ -66,15 +89,15 @@ if exist('WB','var')
 end
 
 % check
+if ExtraOpts.DebugFigs
 figure()
 hold on
 axis equal
 grid on
 set(gca,'color', 'k');
-for i = 1:nPts
-  plot(obj.MarkerPos(1,:),obj.MarkerPos(2,:),'Color','white', 'LineWidth',2)
-end
+plot(obj.MarkerPos(1,:),obj.MarkerPos(2,:),'Color','white', 'LineWidth',2)
 scatter(coordStar(1,:),coordStar(2,:),3,[48, 133, 194]/255,'filled','o')
+end
 
 % fancy options
 x0 = min( min(obj.DecorativeBez(1,:)), min(obj.MarkerPos(1,:)) );
@@ -85,13 +108,13 @@ yF = max( max(obj.DecorativeBez(2,:)), max(obj.MarkerPos(2,:)) );
 x_ran = xF - x0;
 y_ran = yF - y0;
 %
-if y_ran/x_ran < ExpectedRatio
-  y_ran_new = x_ran*ExpectedRatio;
+if y_ran/x_ran < ExtraOpts.PicRatio
+  y_ran_new = x_ran*ExtraOpts.PicRatio;
   y0 = y0 - (y_ran_new - y_ran)/2;
   yF = yF + (y_ran_new - y_ran)/2;
 else 
-  if y_ran/x_ran > ExpectedRatio
-    x_ran_new = y_ran/ExpectedRatio;
+  if y_ran/x_ran > ExtraOpts.PicRatio
+    x_ran_new = y_ran/ExtraOpts.PicRatio;
     x0 = x0 - (x_ran_new - x_ran)/2;
     xF = xF + (x_ran_new - x_ran)/2;
   end
