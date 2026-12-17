@@ -93,7 +93,7 @@ classdef BezFleurette < matlab.mixin.Copyable
     DEV_SetupHole_concave( obj, varargin )
     ProcessColors( obj )
     PlotGlisette( obj )
-    PlotStarFilling( obj )
+    PlotStarFilling( obj, ExtraOpts_pre )
     ProcessFleurette( obj )
     MakeVideo( obj, VidName, VideoOpts, varargin )
     %
