@@ -20,6 +20,14 @@ if ~isfield( ExtraOpts, 'DebugFigs' )
   ExtraOpts.DebugFigs = false;
 end
 
+% low-resolution version of the curve
+CumDist      = [0, cumsum(vecnorm(diff(obj.MarkerPos, 1,2),2,1))];
+CumDist_Lo   = linspace( 0, CumDist(end), ceil(1/min(obj.Tol,.001)) );
+MarkerPos_Lo = zeros(size( DistLo));
+MarkerPos_Lo(1,:) = interp1(CumDist, obj.MarkerPos(1,:), CumDist_Lo, 'linear');
+MarkerPos_Lo(2,:) = interp1(CumDist, obj.MarkerPos(2,:), CumDist_Lo, 'linear');
+
+
 %%
 % generate points according to the following algorithm:
 % 1. create points uniformly on a square that coers the curve
@@ -29,14 +37,14 @@ end
 % 4. comb the points based on its distance to the curve
 
 % create box containing the curve
-Xmin = min(obj.MarkerPos(1,:));
-Xmax = max(obj.MarkerPos(1,:));
-Ymin = min(obj.MarkerPos(2,:));
-Ymax = max(obj.MarkerPos(2,:));
+Xmin = min(MarkerPos_Lo(1,:));
+Xmax = max(MarkerPos_Lo(1,:));
+Ymin = min(MarkerPos_Lo(2,:));
+Ymax = max(MarkerPos_Lo(2,:));
 
 % parameter
 % 1 / the probability that a point will land inside the curve
-AreaRatio = (Xmax-Xmin)*(Ymax-Ymin) / polyarea( obj.MarkerPos(1,:), obj.MarkerPos(2,:) );
+AreaRatio = (Xmax-Xmin)*(Ymax-Ymin) / polyarea( MarkerPos_Lo(1,:), MarkerPos_Lo(2,:) );
 
 % main loop
 rng(2026)
@@ -47,7 +55,7 @@ coordStar = zeros(2, ExtraOpts.nStars);
 currStar = 1;
 rejectRatio = 1;
 while currStar < ExtraOpts.nStars
-  BatchSize = ceil( AreaRatio * rejectRatio * ( ExtraOpts.nStars - currStar + 1 ) );
+  BatchSize = ceil( min(AreaRatio * rejectRatio, 5) * ( ExtraOpts.nStars - currStar + 1 ) );
   % 
   if getappdata(WB,'canceling')
     disp('Ended by user.')
@@ -59,7 +67,7 @@ while currStar < ExtraOpts.nStars
   % generate points, filter those inside the curve
   BatchPts = [Xmin; Ymin] + [Xmax - Xmin; Ymax - Ymin] .* rand(2, BatchSize);
   BatchPts = BatchPts( :, inpolygon( ...
-    BatchPts(1,:), BatchPts(2,:), obj.MarkerPos(1,:), obj.MarkerPos(2,:) ) );
+    BatchPts(1,:), BatchPts(2,:), MarkerPos_Lo(1,:), MarkerPos_Lo(2,:) ) );
   BatchSize = size(BatchPts, 2);
   %
   % comb points based on their distance to the curve
@@ -95,15 +103,15 @@ hold on
 axis equal
 grid on
 set(gca,'color', 'k');
-plot(obj.MarkerPos(1,:),obj.MarkerPos(2,:),'Color','white', 'LineWidth',2)
+plot(MarkerPos_Lo(1,:),MarkerPos_Lo(2,:),'Color','white', 'LineWidth',2)
 scatter(coordStar(1,:),coordStar(2,:),3,[48, 133, 194]/255,'filled','o')
 end
 
 % fancy options
-x0 = min( min(obj.DecorativeBez(1,:)), min(obj.MarkerPos(1,:)) );
-xF = max( max(obj.DecorativeBez(1,:)), max(obj.MarkerPos(1,:)) );
-y0 = min( min(obj.DecorativeBez(2,:)), min(obj.MarkerPos(2,:)) );
-yF = max( max(obj.DecorativeBez(2,:)), max(obj.MarkerPos(2,:)) );
+x0 = min( min(obj.DecorativeBez(1,:)), min(MarkerPos_Lo(1,:)) );
+xF = max( max(obj.DecorativeBez(1,:)), max(MarkerPos_Lo(1,:)) );
+y0 = min( min(obj.DecorativeBez(2,:)), min(MarkerPos_Lo(2,:)) );
+yF = max( max(obj.DecorativeBez(2,:)), max(MarkerPos_Lo(2,:)) );
 %
 x_ran = xF - x0;
 y_ran = yF - y0;

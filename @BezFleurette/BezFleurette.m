@@ -55,6 +55,14 @@ classdef BezFleurette < matlab.mixin.Copyable
     MarkerAngleW1Inn
     MarkerAngleW2
     %
+    BezierPos_OG
+    WhCtrPos_OG
+    MarkerPos_OG
+    MarkerAngle_OG
+    LocTime_OG
+    MarkerAngleW1Inn_OG
+    MarkerAngleW2_OG
+    %
     BezBase
     AngBase
     %
@@ -98,6 +106,8 @@ classdef BezFleurette < matlab.mixin.Copyable
     MakeVideo( obj, VidName, VideoOpts, varargin )
     %
     PlotPath( obj )
+    %
+    Resample( obj, varargin )
     %%%  METHODS ; OUTPUT = YES  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     obj_copy = MakeCopy( obj )
     VisualProfile( obj )
