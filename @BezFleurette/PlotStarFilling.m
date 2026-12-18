@@ -22,8 +22,8 @@ end
 
 % low-resolution version of the curve
 CumDist      = [0, cumsum(vecnorm(diff(obj.MarkerPos, 1,2),2,1))];
-CumDist_Lo   = linspace( 0, CumDist(end), ceil(1/min(obj.Tol,.001)) );
-MarkerPos_Lo = zeros(size( DistLo));
+CumDist_Lo   = linspace( 0, CumDist(end), ceil(1/obj.Tol) );
+MarkerPos_Lo = zeros(size( CumDist_Lo));
 MarkerPos_Lo(1,:) = interp1(CumDist, obj.MarkerPos(1,:), CumDist_Lo, 'linear');
 MarkerPos_Lo(2,:) = interp1(CumDist, obj.MarkerPos(2,:), CumDist_Lo, 'linear');
 

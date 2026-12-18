@@ -15,26 +15,26 @@ end
 
 % if resampling was done before, use th e high resolution reference
 if isempty( obj.BezierPos_OG )
-  BezierPos_OG = BezierPos;
-  WhCtrPos_OG = WhCtrPos;
-  MarkerPos_OG = MarkerPos;
-  MarkerAngle_OG = MarkerAngle;
-  LocTime_OG = LocTime;
+  obj.BezierPos_OG   = BezierPos;
+  obj.WhCtrPos_OG    = WhCtrPos;
+  obj.MarkerPos_OG   = MarkerPos;
+  obj.MarkerAngle_OG = MarkerAngle;
+  obj.LocTime_OG     = LocTime;
   switch obj.Method
     case 'Ring2'
-      MarkerAngleW1Inn_OG = MarkerAngleW2;
-      MarkerAngleW2_OG = MarkerAngleW2;
+      obj.MarkerAngleW1Inn_OG = MarkerAngleW2;
+      obj.MarkerAngleW2_OG    = MarkerAngleW2;
   end
 end
 
 % curve will be interpolated with respect to WHAT
 switch ExtraOpts.RefCurve
   case 'Marker'
-    RefDist    = [0, cumsum(vecnorm(diff(obj.MarkerPos, 1,2),2,1))];
+    RefDist = [0, cumsum(vecnorm(diff(obj.MarkerPos_OG, 1,2),2,1))];
   case 'Bezier'
-    RefDist    = [0, cumsum(vecnorm(diff(obj.BezierPos, 1,2),2,1))];
+    RefDist = [0, cumsum(vecnorm(diff(obj.BezierPos_OG, 1,2),2,1))];
   case 'Wheel'
-    RefDist    = [0, cumsum(vecnorm(diff(obj.WhCtrPos, 1,2),2,1))];
+    RefDist = [0, cumsum(vecnorm(diff(obj.WhCtrPos_OG,  1,2),2,1))];
 end
 RefDist_Lo = linspace( 0, RefDist(end), ExtraOpts.nPts );
 
@@ -51,8 +51,23 @@ switch obj.Method
 end
 
 % interpolation
-CumDist = [0, cumsum(vecnorm(diff(obj.BezierPos, 1,2),2,1))];
-obj.BezierPos(1,:) = interp1(CumDist, obj.BezierPos_OG(1,:), RefDist_Lo, 'linear');
-obj.BezierPos(2,:) = interp1(CumDist, obj.BezierPos_OG(2,:), RefDist_Lo, 'linear');
+obj.BezierPos(1,:) = interp1(RefDist, obj.BezierPos_OG(1,:), RefDist_Lo, 'linear');
+obj.BezierPos(2,:) = interp1(RefDist, obj.BezierPos_OG(2,:), RefDist_Lo, 'linear');
+%
+obj.WhCtrPos(1,:) = interp1(RefDist,  obj.WhCtrPos_OG(1,:),  RefDist_Lo, 'linear');
+obj.WhCtrPos(2,:) = interp1(RefDist,  obj.WhCtrPos_OG(2,:),  RefDist_Lo, 'linear');
+%
+obj.MarkerPos(1,:) = interp1(RefDist, obj.MarkerPos_OG(1,:), RefDist_Lo, 'linear');
+obj.MarkerPos(2,:) = interp1(RefDist, obj.MarkerPos_OG(2,:), RefDist_Lo, 'linear');
+%
+obj.MarkerAngle    = interp1(RefDist, obj.MarkerAngle_OG,    RefDist_Lo, 'linear');
+%
+obj.LocTime        = interp1(RefDist, obj.LocTme_OG,         RefDist_Lo, 'linear');
+%
+switch obj.Method
+  case 'Ring2'
+    obj.MarkerAngleW1Inn = interp1(RefDist, obj.MarkerAngleW1Inn_OG, RefDist_Lo, 'linear');
+    obj.MarkerAngleW2    = interp1(RefDist, obj.MarkerAngleW2_OG,    RefDist_Lo, 'linear');
+end
 
 end
