@@ -19,6 +19,21 @@ end
 if ~isfield( ExtraOpts, 'DebugFigs' )
   ExtraOpts.DebugFigs = false;
 end
+if ~isfield( ExtraOpts, 'KeepResult' )
+  ExtraOpts.KeepResult = false;
+end
+if ~isfield( ExtraOpts, 'AddToPrevious' )
+  ExtraOpts.AddToPrevious = false;
+end
+
+% consider previous instances, if requested
+if ExtraOpts.AddToPrevious && ~isempty( obj.StarFillingData )
+  ExtraOpts.nStars = ExtraOpts.nStars - size( obj.StarFillingData.coordStar, 2 );
+end
+% do note make more points if there are already enough
+if ExtraOpts.nStars <= 0
+  return
+end
 
 % low-resolution version of the curve
 CumDist      = [0, cumsum(vecnorm(diff(obj.MarkerPos, 1,2),2,1))];
@@ -26,7 +41,6 @@ CumDist_Lo   = linspace( 0, CumDist(end), ceil(1/obj.Tol) );
 MarkerPos_Lo = zeros(size( CumDist_Lo));
 MarkerPos_Lo(1,:) = interp1(CumDist, obj.MarkerPos(1,:), CumDist_Lo, 'linear');
 MarkerPos_Lo(2,:) = interp1(CumDist, obj.MarkerPos(2,:), CumDist_Lo, 'linear');
-
 
 %%
 % generate points according to the following algorithm:
@@ -46,13 +60,22 @@ Ymax = max(MarkerPos_Lo(2,:));
 % 1 / the probability that a point will land inside the curve
 AreaRatio = (Xmax-Xmin)*(Ymax-Ymin) / polyarea( MarkerPos_Lo(1,:), MarkerPos_Lo(2,:) );
 
+% consider previous instances, if requested
+if ExtraOpts.AddToPrevious && ~isempty( obj.StarFillingData )
+  nStars_prev = size( ExtraOpts.nStars.coordStars, 2 );
+  coordStar = zeros(2, ExtraOpts.nStars);
+  coordStar(:, 1:nStars_prev) = ExtraOpts.nStars.coordStars;
+  currStar = nStars_prev + 1;
+else
+  coordStar = zeros(2, ExtraOpts.nStars);
+  currStar = 1;
+end
+
 % main loop
 rng(2026)
 WB = waitbar(0,strcat('Generating points...'), ...
   'Name','Spirograph over Bezier curves by Enciso-Alva (2026)');
 %
-coordStar = zeros(2, ExtraOpts.nStars);
-currStar = 1;
 rejectRatio = 1;
 while currStar < ExtraOpts.nStars
   BatchSize = ceil( min(AreaRatio * rejectRatio, 5) * ( ExtraOpts.nStars - currStar + 1 ) );
@@ -142,5 +165,11 @@ scatter(coordStar(1,:),coordStar(2,:),2,[48, 133, 194]/255,'filled','o')
 
 xlim([x0 xF])
 ylim([y0 yF])
+
+if ExtraOpts.KeepResult
+  obj.StarFillingData = [];
+  obj.StarFillingData.Seed = CurrSeed;
+  obj.StarFillingData.coordStar = coordStar;
+end
 
 end
