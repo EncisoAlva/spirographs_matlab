@@ -62,6 +62,7 @@ classdef BezFleurette < matlab.mixin.Copyable
     LocTime_OG
     MarkerAngleW1Inn_OG
     MarkerAngleW2_OG
+    StarFillingData
     %
     BezBase
     AngBase
