@@ -14,7 +14,7 @@ Curve = BezFleurette( 'Ring2' );
 %Curve.LoadRollingPath( 'UniqueCurve', 'LetterC' )
 
 % load path from indexed example
-Curve.LoadRollingPath( 'IndexedCurve', 'Circlegon', 5 )
+Curve.LoadRollingPath( 'IndexedCurve', 'Circlegon', 2 )
 
 % load path from SVG file
 %Curve.LoadRollingPath( 'SVG', './curves_svg/Yscavenge.svg' )
@@ -90,9 +90,9 @@ Cpink_neon = [255,  16, 240]/255;
 
 % Curve.SetColor( {Cflower_y, Cblue_fcy},...
 %  'CumDist', 1 );
-Curve.SetColor( {Cgreen_cl, Cflower_y, Cpurple_cl},...
+Curve.SetColor( {Cmarigold, Cmarigold},...
  'CumDist');
-Curve.ColorCycles = 6;
+Curve.ColorCycles = 13;
 %'CumDist'
 %'Bezier'
 
@@ -100,12 +100,12 @@ Curve.ColorCycles = 6;
 % fast change
 
 WheelPerimeters = [];
-WheelPerimeters.RollingCurve =  10*2;
-WheelPerimeters.Wheel1_Outer =   3*2;
-WheelPerimeters.Wheel1_Inner =  2;
-WheelPerimeters.Wheel2       =  1;
+WheelPerimeters.RollingCurve = 144;
+WheelPerimeters.Wheel1_Outer = 126;
+WheelPerimeters.Wheel1_Inner =  56;
+WheelPerimeters.Wheel2       =  24;
 %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
-WheelPerimeters.Wheel2MarkerRatio      = .95;
+WheelPerimeters.Wheel2MarkerRatio      = .75;
 
 Curve.Set_RingParameters( WheelPerimeters );
 Curve.Set_RingParameters( WheelPerimeters );
@@ -119,18 +119,82 @@ Curve.PlotFleurette()
 %%
 % video
 
-% video parameters
-VideoOpts = {};
-VideoOpts.Format = 'mp4';
-VideoOpts.Orientation = 'in';
-VideoOpts.Ratio = 16/9;
-VideoOpts.LineWidth = 2;
-VideoOpts.TimeRefCurve = 'Average';
-%VideoOpts.TimeRefCurve = 'Wheel';
-%VideoOpts.TimeRefCurve = 'Marker';
-%VideoOpts.TimeRefCurve = 'Avg_MarkerBezier';
+Boq = BezBouquet( Curve );
 
-VideoOpts.AddDateTimeIndex = true;
+Boq.PlotBouquet()
 
-% video
-Curve.MakeVideo( 'test', VideoOpts )
+Boq.MakeVideo( 'test' )
+
+%%
+
+EO = [];
+EO.KeepResult = true;
+
+Curve.PlotStarFilling( EO );
+
+%%
+
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve =  6;
+% WheelPerimeters.Wheel1_Outer =  4;
+% WheelPerimeters.Wheel1_Inner =  2;
+% WheelPerimeters.Wheel2       =  1;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = 1;
+
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve =  9;
+% WheelPerimeters.Wheel1_Outer =  6;
+% WheelPerimeters.Wheel1_Inner =  3;
+% WheelPerimeters.Wheel2       =  1;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = 1;
+
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve =  9;
+% WheelPerimeters.Wheel1_Outer =  6;
+% WheelPerimeters.Wheel1_Inner =  4;
+% WheelPerimeters.Wheel2       =  1;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = 1;
+
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve = 12;
+% WheelPerimeters.Wheel1_Outer =  5;
+% WheelPerimeters.Wheel1_Inner =  3;
+% WheelPerimeters.Wheel2       =  1;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = 1.5;
+
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve = 12;
+% WheelPerimeters.Wheel1_Outer = 10;
+% WheelPerimeters.Wheel1_Inner =  4;
+% WheelPerimeters.Wheel2       =  3;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = .8;
+
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve = 12;
+% WheelPerimeters.Wheel1_Outer = 10;
+% WheelPerimeters.Wheel1_Inner =  9;
+% WheelPerimeters.Wheel2       =  6;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = .8;
+
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve = 12;
+% WheelPerimeters.Wheel1_Outer = 11;
+% WheelPerimeters.Wheel1_Inner =  8;
+% WheelPerimeters.Wheel2       =  7;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = .8;
+
+% WheelPerimeters = [];
+% WheelPerimeters.RollingCurve = 13;
+% WheelPerimeters.Wheel1_Outer = 12;
+% WheelPerimeters.Wheel1_Inner =  6;
+% WheelPerimeters.Wheel2       =  5;
+% %WheelPerimeters.Wheel1CtrHoleDistRatio = .5;
+% WheelPerimeters.Wheel2MarkerRatio      = .8;
+
