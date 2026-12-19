@@ -8,13 +8,13 @@ ExtraOpts = ExtraOpts_pre;
 
 % optional parameters
 if ~isfield(ExtraOpts, 'nStars')
-  ExtraOpts.nStars = 5000;
+  ExtraOpts.nStars = 20000;
 end
 if ~isfield( ExtraOpts, 'PicRatio' )
   ExtraOpts.PicRatio = 16/9;
 end
 if ~isfield( ExtraOpts, 'starRadius' )
-  ExtraOpts.starRadius = 0.001;
+  ExtraOpts.starRadius = 0.005;
 end
 if ~isfield( ExtraOpts, 'DebugFigs' )
   ExtraOpts.DebugFigs = false;
@@ -37,7 +37,7 @@ end
 
 % low-resolution version of the curve
 CumDist      = [0, cumsum(vecnorm(diff(obj.MarkerPos, 1,2),2,1))];
-CumDist_Lo   = linspace( 0, CumDist(end), ceil(1/obj.Tol) );
+CumDist_Lo   = linspace( 0, CumDist(end), ceil(10/obj.Tol) );
 MarkerPos_Lo = zeros(size( CumDist_Lo));
 MarkerPos_Lo(1,:) = interp1(CumDist, obj.MarkerPos(1,:), CumDist_Lo, 'linear');
 MarkerPos_Lo(2,:) = interp1(CumDist, obj.MarkerPos(2,:), CumDist_Lo, 'linear');
@@ -66,13 +66,15 @@ if ExtraOpts.AddToPrevious && ~isempty( obj.StarFillingData )
   coordStar = zeros(2, ExtraOpts.nStars);
   coordStar(:, 1:nStars_prev) = ExtraOpts.nStars.coordStars;
   currStar = nStars_prev + 1;
+  currSeed = obj.StarFillingData.Seed + 1;
 else
   coordStar = zeros(2, ExtraOpts.nStars);
   currStar = 1;
+  currSeed = 2026;
 end
 
 % main loop
-rng(2026)
+rng(currSeed)
 WB = waitbar(0,strcat('Generating points...'), ...
   'Name','Spirograph over Bezier curves by Enciso-Alva (2026)');
 %
@@ -96,9 +98,9 @@ while currStar < ExtraOpts.nStars
   % comb points based on their distance to the curve
   distStar = zeros( 1, BatchSize );
   for i = 1:BatchSize
-    distStar(i) = min( vecnorm( obj.MarkerPos - BatchPts(:,i), 2, 1 ) );
+    distStar(i) = min( vecnorm( MarkerPos_Lo - BatchPts(:,i), 2, 1 ) );
   end
-  probKeep    = 1 - distStar ./ (distStar+ExtraOpts.starRadius);
+  probKeep    = ( 1 - distStar ./ (distStar+ExtraOpts.starRadius) ).^2;
   BatchPts    = BatchPts( :, rand(1, BatchSize) < probKeep );
   rejectRatio = BatchSize / size(BatchPts, 2);
   BatchSize   = size(BatchPts, 2);
@@ -128,6 +130,43 @@ grid on
 set(gca,'color', 'k');
 plot(MarkerPos_Lo(1,:),MarkerPos_Lo(2,:),'Color','white', 'LineWidth',2)
 scatter(coordStar(1,:),coordStar(2,:),3,[48, 133, 194]/255,'filled','o')
+end
+
+% adjustment of colors, using the low-res curve
+topN = min( size(CumDist, 2), size(obj.BezierPos, 2) );
+BezierPos_Lo = zeros(size(MarkerPos_Lo));
+BezierPos_Lo(1,:) = interp1(CumDist(1:topN), obj.BezierPos(1,1:topN), CumDist_Lo, 'linear');
+BezierPos_Lo(2,:) = interp1(CumDist(1:topN), obj.BezierPos(2,1:topN), CumDist_Lo, 'linear');
+if obj.Multicolor
+  switch obj.ColorRefCurve
+    case 'CumDist'
+      ColorVal = cumsum([0, vecnorm( diff( MarkerPos_Lo, 1,2), 2,1 )]);
+    case 'Bezier'
+      ColorVal = cumsum([0, vecnorm( diff( BezierPos_Lo, 1,2), 2,1 )]);
+  end
+  ColorVal = ColorVal/ColorVal(end);
+  ColorNum = 0.5 - 0.5*cos( obj.ColorCycles* ColorVal * 2*pi );
+  %
+  colorTable = zeros(obj.nColors, 3+1);
+  for q = 1:obj.nColors
+    colorTable(q,2:end) = obj.ColorVector{q};
+  end
+  colorTable(:,1) = linspace(0,1, obj.nColors);
+  %
+  ColorFunc = zeros(3, size(ColorNum,2));
+  ColorFunc(1,:) = interp1(colorTable(:,1),colorTable(:,2), ColorNum);
+  ColorFunc(2,:) = interp1(colorTable(:,1),colorTable(:,3), ColorNum);
+  ColorFunc(3,:) = interp1(colorTable(:,1),colorTable(:,4), ColorNum);
+else
+  %
+end
+
+% color based on close-by points
+colorStar = zeros(ExtraOpts.nStars, 3);
+for i = 1:ExtraOpts.nStars
+  distVec = vecnorm( MarkerPos_Lo - coordStar(:,i), 2, 1 );
+  distWeight = 1 - distVec ./ (distVec+ExtraOpts.starRadius);
+  colorStar(i, :) = sum( ColorFunc .* distWeight, 2) / sum(distWeight)';
 end
 
 % fancy options
@@ -161,14 +200,15 @@ axis equal
 axis off
 grid off
 set(gca,'color', 'k');
-scatter(coordStar(1,:),coordStar(2,:),2,[48, 133, 194]/255,'filled','o')
+scatter(coordStar(1,:),coordStar(2,:),1,colorStar,'filled','o')
 
 xlim([x0 xF])
 ylim([y0 yF])
 
+% save the results, if requested
 if ExtraOpts.KeepResult
   obj.StarFillingData = [];
-  obj.StarFillingData.Seed = CurrSeed;
+  obj.StarFillingData.Seed = currSeed;
   obj.StarFillingData.coordStar = coordStar;
 end
 
